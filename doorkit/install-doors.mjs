@@ -11,7 +11,7 @@
 //      never overwriting game data (player files etc.)
 //    * patches Turbo Pascal 7 "Runtime error 200" in every .EXE/.OVR
 //    * runs one-time setup steps (e.g. LORDCFG to create LORD.DAT)
-//    * writes the "Local Doors" menu (enigma/config/menus/sphinx-doors-local.hjson)
+//    * writes the Doors menu (enigma/config/menus/sphinx-doors-local.hjson)
 //      and its ANSI screen
 //  ENiGMA½ hot-reloads the menu; no restart needed.
 //
@@ -153,11 +153,12 @@ function runSetup(door, step, dest, ids) {
 
 function menuFor(doors) {
     const menus = {
-        localDoorsMenu: {
-            desc: 'Local Doors',
+        //  [D] on the main menu lands here: every local door, by command
+        doorsMainMenu: {
+            desc: 'Doors & Games',
             art: OPTS.artFile,
             prompt: 'sphinxCommand',
-            config: { cls: true },
+            config: { cls: true, interrupt: 'realtime' },
             submit: [
                 { value: { command: 'Q' }, action: '@systemMethod:prevMenu' },
                 { value: { command: 'G' }, action: '@menu:fullLogoffSequence' },

@@ -220,8 +220,8 @@ def connect_screen():
                    (" as your user name to make an account.", LGRAY, BLACK)])
     s.rich(9, 17, [("Returning? ", LGRAY, BLACK), ("Enter your handle", YELLOW, BLACK),
                    (" and password.", LGRAY, BLACK)])
-    s.rich(9, 18, [("Doors: ", LGRAY, BLACK), ("DoorParty", LCYAN, BLACK), (" · ", DGRAY, BLACK),
-                   ("BBSLink", LCYAN, BLACK), (" · ", DGRAY, BLACK), ("local DOS classics", LCYAN, BLACK)])
+    s.rich(9, 18, [("Doors: ", LGRAY, BLACK), ("Legend of the Red Dragon", LCYAN, BLACK), (" · ", DGRAY, BLACK),
+                   ("Food Fight!", LCYAN, BLACK)])
     s.rich(9, 19, [("Powered by ", DGRAY, BLACK), ("ENiGMA½", LGRAY, BLACK),
                    ("  ·  best viewed in 80x25, CP437", DGRAY, BLACK)])
     s.center(22, "Connecting to The Sphinx...", DGRAY)
@@ -240,69 +240,27 @@ def hotkey_line(s, x, y, key, label, key_w=5):
 
 
 def main_menu():
+    """Callers get Doors, Private Mail and Message Areas. SysOp commands are
+    deliberately not drawn here (see sphinx-main.hjson)."""
     s = Screen(80, 21)
     title_bar(s, 0, "THE SPHINX BBS", "MAIN MENU")
-    cols = [
-        ("MESSAGES", 1, [("M", "Message Areas"), ("E", "Private Mail"), ("!", "Global New Scan"),
-                         ("O", "Oneliners"), ("R", "Rumors"), ("K", "Feedback to SysOp"),
-                         ("P", "Page the SysOp")]),
-        ("FILES & GAMES", 27, [("D", "Doors & Games"), ("F", "File Areas"), ("BBS", "BBS List"),
-                               ("MRC", "Multi-Relay Chat"), ("UA", "Achievements"),
-                               ("MSG", "Node Message"), ("A", "ActivityPub")]),
-        ("SYSTEM", 53, [("W", "Who's Online"), ("L", "Last Callers"), ("U", "User List"),
-                        ("S", "System Stats"), ("Y", "Your Stats"), ("C", "Configure"),
-                        ("T", "Set Status")]),
-    ]
-    for title, x, items in cols:
-        s.box(x, 3, 26, len(items) + 2, CYAN, BLACK, False, title, LCYAN)
-        for i, (k, label) in enumerate(items):
-            hotkey_line(s, x + 2, 4 + i, k, label)
-    s.box(1, 13, 78, 5, BLUE, BLACK, True)
-    s.rich(3, 14, [("Security: ", DGRAY, BLACK), ("2FA", YELLOW, BLACK),
-                   (" two-factor setup   ", LGRAY, BLACK), ("SSH", YELLOW, BLACK),
-                   (" SSH keys   ", LGRAY, BLACK), ("G", YELLOW, BLACK), (" Goodbye (log off)", LGRAY, BLACK)])
-    s.rich(3, 15, [("Type a command and press ", DGRAY, BLACK), ("ENTER", WHITE, BLACK),
-                   (" to run it.", DGRAY, BLACK)])
-    s.rich(3, 16, [("The Sphinx asks: ", BROWN, BLACK),
-                   ("\"What walks on four legs, then two, then three?\"", YELLOW, BLACK)])
-    s.center(19, "─" * 78, DGRAY)
-    return s
-
-
-def doors_menu():
-    s = Screen(80, 21)
-    title_bar(s, 0, "THE SPHINX BBS", "DOORS & GAMES")
-    s.box(4, 3, 72, 13, CYAN, BLACK, True, "CHOOSE YOUR ADVENTURE", YELLOW)
+    s.box(12, 3, 56, 11, CYAN, BLACK, True, "THE SPHINX AWAITS", YELLOW)
     rows = [
-        ("DP", "DoorParty!", "180+ registered classics: LORD, TW2002, BRE"),
-        ("BL", "BBSLink", "Shared game server: LORD II, Planets, OOII"),
-        ("L", "Local Doors", "DOS classics hosted in the Sphinx's vault"),
-        ("", "", ""),
-        ("Q", "Back", "Return to the main menu"),
+        ("D", "Doors & Games", "LORD, Food Fight! and friends"),
+        ("E", "Private Mail", "Letters to other callers"),
+        ("M", "Message Areas", "Public discussion boards"),
         ("G", "Goodbye", "Log off"),
     ]
-    y = 5
-    for key, name, desc in rows:
-        if key:
-            hotkey_line(s, 7, y, key, "")
-            s.put(13, y, name, WHITE, BLACK)
-            s.put(27, y, desc, LGRAY, BLACK)
-        y += 2 if key else 1
-    s.rich(7, 17, [("Scores live with each door network. Play fair; the Sphinx watches.", DGRAY, BLACK)])
-    s.center(19, "─" * 78, DGRAY)
-    return s
-
-
-def bbslink_menu():
-    s = Screen(80, 21)
-    title_bar(s, 0, "THE SPHINX BBS", "BBSLINK GAME SERVER")
-    s.box(10, 3, 60, 12, CYAN, BLACK, True, "BBSLINK DOORS", YELLOW)
-    rows = [("LORD", "Legend of the Red Dragon"), ("LORD2", "LORD II: New World"),
-            ("TEOS", "Planets: The Exploration of Space"), ("OOII", "Operation: Overkill II"),
-            ("TW", "Trade Wars 2002"), ("Q", "Back to Doors")]
-    for i, (k, label) in enumerate(rows):
-        hotkey_line(s, 14, 5 + i if i < 5 else 12, k, label, key_w=7)
-    s.rich(12, 16, [("Hosted by bbslink.net. Your progress lives on their server.", DGRAY, BLACK)])
+    for i, (k, label, desc) in enumerate(rows):
+        y = 5 + i * 2
+        hotkey_line(s, 16, y, k, "", key_w=3)
+        s.put(21, y, label, WHITE, BLACK)
+        s.put(37, y, desc, LGRAY, BLACK)
+    hint = [("Type a command and press ", DGRAY, BLACK), ("ENTER", WHITE, BLACK), (" to run it.", DGRAY, BLACK)]
+    riddle = [("The Sphinx asks: ", BROWN, BLACK),
+              ("\"What walks on four legs, then two, then three?\"", YELLOW, BLACK)]
+    for y, parts in ((15, hint), (17, riddle)):
+        s.rich((80 - sum(len(t) for t, _, _ in parts)) // 2, y, parts)
     s.center(19, "─" * 78, DGRAY)
     return s
 
@@ -331,10 +289,10 @@ def goodbye_screen():
 
 def no_doors_screen():
     s = Screen(80, 12)
-    title_bar(s, 0, "THE SPHINX BBS", "LOCAL DOORS")
+    title_bar(s, 0, "THE SPHINX BBS", "DOORS & GAMES")
     s.box(10, 3, 60, 5, CYAN, BLACK, True, "THE VAULT IS EMPTY", YELLOW)
     s.center(5, "No local doors are installed yet. Ask the SysOp!", LGRAY)
-    s.rich(12, 9, [("[", LBLUE, BLACK), ("Q", YELLOW, BLACK), ("]", LBLUE, BLACK), (" Back to Doors", LGRAY, BLACK)])
+    s.rich(12, 9, [("[", LBLUE, BLACK), ("Q", YELLOW, BLACK), ("]", LBLUE, BLACK), (" Back to the Main Menu", LGRAY, BLACK)])
     return s
 
 
@@ -344,8 +302,6 @@ def main():
     os.makedirs(out, exist_ok=True)
     save(connect_screen(), os.path.join(out, "CONNECT.ANS"))
     save(main_menu(), os.path.join(out, "MMENU.ANS"))
-    save(doors_menu(), os.path.join(out, "DOORS.ANS"))
-    save(bbslink_menu(), os.path.join(out, "BBSLINK.ANS"))
     save(goodbye_screen(), os.path.join(out, "GOODBYE.ANS"))
     save(no_doors_screen(), os.path.join(out, "NODOORS.ANS"))
     import make_login

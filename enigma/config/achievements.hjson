@@ -42,8 +42,9 @@
         Email   : bryan@l33t.codes
 */
 {
-    //  Set to false to disable the achievement system
-    enabled : true
+    //  Set to false to disable the achievement system.
+    //  The Sphinx: off (no "achievement unlocked" interruptions).
+    enabled : false
 
     art : {
         localHeader: achievement_local_header

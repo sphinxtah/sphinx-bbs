@@ -1,10 +1,12 @@
 # The Sphinx BBS
 
-A retro bulletin board system you reach from a web browser: ANSI art, message
-areas, a file vault and classic DOS door games (Legend of the Red Dragon in true
-multi-node, Food Fight!, plus the DoorParty! and BBSLink game networks). It looks and
-feels like a 1990s Wildcat!-era board, but runs on modern, self-hosted
-software in Docker.
+A retro bulletin board system you reach from a web browser, built for one job:
+playing classic DOS door games together. Callers get **Doors** (Legend of the
+Red Dragon in true multi-node, Food Fight!), **Private Mail** and **Message
+Areas**, and nothing else to wade through. It looks and feels like a 1990s
+Wildcat!-era board, but runs on modern, self-hosted software in Docker.
+
+**Version:** 0.1.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 ```
  Browser ──HTTPS/WSS──▶ nginx (TLS, 10.10.50.2) ──▶ portal :8080 ──ws──▶ ENiGMA½ ──▶ dosemu2 (LORD, …)
@@ -46,6 +48,7 @@ why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Doors: [doors/README.md](door
 | ENiGMA½ admin CLI | `docker compose exec enigma ./oputil.js user list` |
 | Local SysOp telnet | `ssh -L 2323:127.0.0.1:2323 you@vm`, then SyncTERM to `localhost:2323` |
 | Add/refresh doors | edit `doors/doors.json`, then `docker compose run --rm doorkit` |
+| Update to a new release | `git pull && docker compose up -d --build && docker compose run --rm doorkit` |
 | Close the board for maintenance | `PORTAL_MODE=closed` in `.env`, `docker compose up -d portal` |
 | Backup | `./scripts/backup.sh` |
 
@@ -53,7 +56,17 @@ Menus and config in `enigma/config/` hot-reload: save the file and ENiGMA½
 picks it up. If a change does not show, `docker compose restart enigma`.
 
 Callers sign up by typing `NEW` as their user name on the login screen
-(`OFF` hangs up). The first account ever created is the SysOp, which is why
+(`OFF` hangs up). After login they land on the main menu: `D` Doors, `E`
+Private Mail, `M` Message Areas, `G` Goodbye.
+
+SysOp-only main menu commands (not drawn on the screen; members of the
+`sysops` group only, anyone else just sees the menu redrawn):
+
+| Command | What |
+|---|---|
+| `WFC` | Waiting-for-caller dashboard (nodes, kick, chat, log) |
+| `W` / `L` / `U` | Who's online / last callers / user list |
+| `C` | Your own account settings | The first account ever created is the SysOp, which is why
 `sysop.sh create` runs before the portal goes public.
 
 ## What is not in this repo

@@ -30,12 +30,6 @@ services:
       ENIGMA_MRC_ENABLED: ${ENIGMA_MRC_ENABLED:-false}
       ENIGMA_STOCK_FILES: copy-missing
       PM2_KILL_TIMEOUT: "30000"
-      DOORPARTY_USERNAME: ${DOORPARTY_USERNAME:-}
-      DOORPARTY_PASSWORD: ${DOORPARTY_PASSWORD:-}
-      DOORPARTY_BBS_TAG: ${DOORPARTY_BBS_TAG:-}
-      BBSLINK_SYSCODE: ${BBSLINK_SYSCODE:-}
-      BBSLINK_AUTHCODE: ${BBSLINK_AUTHCODE:-}
-      BBSLINK_SCHEMECODE: ${BBSLINK_SCHEMECODE:-}
     volumes:
       - ./enigma/config:/enigma-bbs/config
       - ./enigma/art/sphinx:/enigma-bbs/sphinx-art:ro

@@ -158,7 +158,7 @@ export function toCp437(text) {
     );
 }
 
-//  "Local Doors" screen in the same style as enigma/art/sphinx
+//  Doors menu screen in the same style as enigma/art/sphinx
 export function localDoorsArt(doors) {
     const E = '\x1b[';
     const at = (r, c) => `${E}${r};${c}H`;
@@ -166,7 +166,7 @@ export function localDoorsArt(doors) {
     let s = `${E}0m${E}2J${E}1;1H`;
     s += at(1, 1) + col(37, 44, true) + ' '.repeat(80);
     s += at(1, 2) + col(33, 44, true) + 'THE SPHINX BBS';
-    s += at(1, 69) + col(37, 44, true) + 'LOCAL DOORS';
+    s += at(1, 67) + col(37, 44, true) + 'DOORS & GAMES';
     const top = 3;
     const shown = doors.slice(0, 13);
     const h = Math.max(shown.length, 1) + 2;
@@ -182,7 +182,7 @@ export function localDoorsArt(doors) {
         s += at(r, 50) + col(37, 40) + (d.desc || (d.nodeMax === 1 ? 'one player at a time' : 'multi-node')).slice(0, 25);
     });
     const b = top + h + 1;
-    s += at(b, 8) + col(34, 40, true) + '[' + col(33, 40, true) + 'Q' + col(34, 40, true) + ']' + col(37, 40) + ' Back to Doors    ';
+    s += at(b, 8) + col(34, 40, true) + '[' + col(33, 40, true) + 'Q' + col(34, 40, true) + ']' + col(37, 40) + ' Back to the Main Menu    ';
     s += col(34, 40, true) + '[' + col(33, 40, true) + 'G' + col(34, 40, true) + ']' + col(37, 40) + ' Goodbye';
     s += at(b + 2, 8) + col(30, 40, true) + 'Doors run in real DOS (dosemu2). Loading takes a moment.';
     s += at(b + 3, 2) + col(30, 40, true) + '─'.repeat(78) + `${E}0m` + at(b + 4, 1);

@@ -9,21 +9,23 @@ MENU=/enigma-bbs/config/menus/sphinx-doors-local.hjson
 mkdir -p "$DOS_ROOT/doors" "$DOS_ROOT/home"
 chown doors:doors "$DOS_ROOT/home"
 
-#  The main menu includes the generated Local Doors menu. Until the doorkit
-#  has run, give it an empty one so the board starts.
-if [[ ! -f "$MENU" ]]; then
+#  The main menu includes the generated Doors menu. Until the doorkit has
+#  run, give it an empty one so the board starts. A menu file from before
+#  v0.1.0 (named localDoorsMenu) is replaced the same way; re-run the doorkit
+#  to list the doors again.
+if [[ ! -f "$MENU" ]] || ! grep -q 'doorsMainMenu' "$MENU"; then
     cat > "$MENU" <<'EOF'
 //  Placeholder: run `docker compose run --rm doorkit` to install local doors.
 {
     menus: {
-        localDoorsMenu: {
-            desc: Local Doors
+        doorsMainMenu: {
+            desc: Doors & Games
             art: /enigma-bbs/sphinx-art/NODOORS.ANS
             prompt: sphinxCommand
             config: { cls: true }
             submit: [
-                { value: { command: "Q" }, action: @systemMethod:prevMenu }
-                { value: { command: "G" }, action: @menu:fullLogoffSequence }
+                { value: { command: "Q" }, action: "@systemMethod:prevMenu" }
+                { value: { command: "G" }, action: "@menu:fullLogoffSequence" }
             ]
         }
     }
