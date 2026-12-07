@@ -1,0 +1,115 @@
+#
+#  The Sphinx BBS
+#
+#    docker compose up -d --build        # start (first run builds the images)
+#    docker compose run --rm doorkit     # install/refresh local DOS doors
+#    docker compose logs -f              # watch
+#
+#  Everything persistent lives in ./data (back it up) plus the tracked config
+#  in ./enigma/config. See docs/DEPLOY.md.
+#
+name: sphinx-bbs
+
+x-enigma-image: &enigma-image
+  image: sphinx-bbs/enigma:${ENIGMA_REF:-v0.7.0}
+
+services:
+  enigma:
+    <<: *enigma-image
+    build:
+      context: ./enigma
+      args:
+        ENIGMA_REF: ${ENIGMA_REF:-v0.7.0}
+    restart: unless-stopped
+    stop_grace_period: 40s
+    environment:
+      TZ: ${TZ:-America/Phoenix}
+      SPHINX_PUBLIC_URL: ${SPHINX_PUBLIC_URL:?set SPHINX_PUBLIC_URL in .env}
+      SPHINX_DOMAIN: ${SPHINX_DOMAIN:?set SPHINX_DOMAIN in .env}
+      ENIGMA_MAX_CONNECTIONS: ${ENIGMA_MAX_CONNECTIONS:-0}
+      ENIGMA_MRC_ENABLED: ${ENIGMA_MRC_ENABLED:-false}
+      ENIGMA_STOCK_FILES: copy-missing
+      PM2_KILL_TIMEOUT: "30000"
+      DOORPARTY_USERNAME: ${DOORPARTY_USERNAME:-}
+      DOORPARTY_PASSWORD: ${DOORPARTY_PASSWORD:-}
+      DOORPARTY_BBS_TAG: ${DOORPARTY_BBS_TAG:-}
+      BBSLINK_SYSCODE: ${BBSLINK_SYSCODE:-}
+      BBSLINK_AUTHCODE: ${BBSLINK_AUTHCODE:-}
+      BBSLINK_SCHEMECODE: ${BBSLINK_SCHEMECODE:-}
+    volumes:
+      - ./enigma/config:/enigma-bbs/config
+      - ./enigma/art/sphinx:/enigma-bbs/sphinx-art:ro
+      - ./doorkit:/sphinx/doorkit:ro
+      - ./enigma/tools:/sphinx/tools:ro
+      - ./data/enigma/art:/enigma-bbs/art
+      - ./data/enigma/mods:/enigma-bbs/mods
+      - ./enigma/mods/sphinx:/enigma-bbs/mods/sphinx:ro      # login screen logic
+      - ./data/enigma/db:/enigma-bbs/db
+      - ./data/enigma/filebase:/enigma-bbs/filebase
+      - ./data/enigma/logs:/enigma-bbs/logs
+      - ./data/enigma/userdata:/enigma-bbs/userdata
+      - ./data/enigma/mail:/mail
+      - ./data/dos:/var/lib/sphinx-dos
+    ports:
+      #  SysOp maintenance only: telnet on the VM's loopback. Reach it with
+      #  an SSH tunnel (ssh -L 2323:127.0.0.1:2323 you@vm), never publicly.
+      - "127.0.0.1:${SYSOP_TELNET_PORT:-2323}:8888"
+    networks:
+      sphinx:
+        ipv4_address: 172.30.77.10
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8810"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+  portal:
+    image: sphinx-bbs/portal:latest
+    build: ./portal
+    restart: unless-stopped
+    depends_on:
+      enigma:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-America/Phoenix}
+      SPHINX_BBS_NAME: ${SPHINX_BBS_NAME:-The Sphinx BBS}
+      SPHINX_PUBLIC_URL: ${SPHINX_PUBLIC_URL}
+      PORTAL_SECRET: ${PORTAL_SECRET:?run scripts/init.sh to generate PORTAL_SECRET}
+      PORTAL_MODE: ${PORTAL_MODE:-setup}
+      PORTAL_TRUSTED_PROXIES: ${PORTAL_TRUSTED_PROXIES:-127.0.0.1/32}
+      PORTAL_SETUP_ALLOW: ${PORTAL_SETUP_ALLOW:-10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
+      ENIGMA_WS_URL: ws://enigma:8810
+      ENIGMA_WEB_URL: http://enigma:8080
+      ALTCHA_COST: ${ALTCHA_COST:-2000}
+      MAX_CONN_TOTAL: ${MAX_CONN_TOTAL:-200}
+      MAX_CONN_PER_IP: ${MAX_CONN_PER_IP:-3}
+      CONNECTS_PER_IP_PER_HOUR: ${CONNECTS_PER_IP_PER_HOUR:-30}
+    ports:
+      - "${PORTAL_BIND:-0.0.0.0}:${PORTAL_PORT:-8080}:8080"
+    networks:
+      sphinx:
+        ipv4_address: 172.30.77.20
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  #  One-shot tool: install the DOS doors in ./doors (see doors/README.md)
+  doorkit:
+    <<: *enigma-image
+    profiles: ["tools"]
+    entrypoint: ["/usr/local/bin/sphinx-entrypoint.sh", "node", "/sphinx/doorkit/install-doors.mjs"]
+    network_mode: none
+    volumes:
+      - ./enigma/config:/enigma-bbs/config
+      - ./doorkit:/sphinx/doorkit:ro
+      - ./doors:/sphinx/doors-src:ro
+      - ./data/dos:/var/lib/sphinx-dos
+
+networks:
+  sphinx:
+    ipam:
+      config:
+        - subnet: 172.30.77.0/24

@@ -1,0 +1,315 @@
+{
+    /*
+        The Sphinx BBS — ENiGMA½ system configuration
+        ------------------------------------------------------------------
+        * Mounted into the container at /enigma-bbs/config (read/write).
+        * ENiGMA½ hot-reloads this file and the menus/ directory: save and
+          the change applies on the next menu change, no restart needed.
+        * Values written as "@environment:VAR" come from the container
+          environment (see docker-compose.yml and .env). Secrets never live
+          in this file.
+        * Full reference: https://enigma-bbs.github.io/configuration/config-hjson/
+    */
+
+    general: {
+        boardName: The Sphinx BBS
+        prettyBoardName: "|14The |15Sphinx |11BBS"
+        website: "@environment:SPHINX_PUBLIC_URL"
+        description: "A Wildcat!-flavored retro BBS with classic DOS doors"
+
+        //  0 = unlimited simultaneous callers. The portal gateway enforces
+        //  its own global and per-IP caps in front of this.
+        maxConnections: "@environment:ENIGMA_MAX_CONNECTIONS:number"
+
+        menuFile: /enigma-bbs/config/menus/sphinx-main.hjson
+        achievementFile: /enigma-bbs/config/achievements.hjson
+    }
+
+    term: {
+        //  Both need cursor-position reports; enig-term and SyncTERM answer them.
+        checkUtf8Encoding: true
+        checkAnsiHomePosition: true
+    }
+
+    paths: {
+        logs: /enigma-bbs/logs/
+    }
+
+    logging: {
+        rotatingFile: {
+            level: info
+            type: rotating-file
+            fileName: enigma-bbs.log
+            period: 1d
+            count: 7
+        }
+    }
+
+    theme: {
+        //  luciano_blocktronics is the stock theme; the Sphinx screens
+        //  (connect, main menu, doors) are referenced by path from the menus
+        //  and live in /enigma-bbs/sphinx-art (repo: enigma/art/sphinx).
+        default: luciano_blocktronics
+        preLogin: luciano_blocktronics
+        passwordChar: *
+        dateFormat: {
+            short: MM/DD/YYYY
+            long: ddd, MMMM Do, YYYY
+        }
+        timeFormat: {
+            short: h:mm a
+        }
+        dateTimeFormat: {
+            short: MM/DD/YYYY h:mm a
+            long: ddd, MMMM Do, YYYY, h:mm a
+        }
+    }
+
+    //
+    //  Only the portal gateway container (on the private compose network)
+    //  may vouch for a caller's real address via X-Forwarded-For.
+    //  Keep in sync with SPHINX_NET_SUBNET in .env / docker-compose.yml.
+    //
+    trustedProxies: [
+        "127.0.0.0/8"
+        "::1/128"
+        "172.30.77.0/24"
+    ]
+
+    users: {
+        //  Open sign-up: new accounts are active immediately. Anti-bot
+        //  controls live in the portal gateway (proof-of-work + rate limits);
+        //  telnet/SSH are never exposed publicly.
+        requireActivation: false
+
+        usernameMin: 3
+        usernameMax: 16
+        passwordMin: 8
+        passwordMax: 128
+
+        //  The first account created (user #1) is root and joins the sysops
+        //  group automatically. Create it during setup, before the portal is
+        //  switched to public mode (see docs/DEPLOY.md).
+        newUserNames: [ "new", "apply" ]
+        badUserNames: [
+            sysop
+            admin
+            administrator
+            root
+            all
+            areamgr
+            filemgr
+            filefix
+            areafix
+            allfix
+            server
+            client
+            notme
+            public
+            sphinx
+            guest
+            anonymous
+            support
+            moderator
+        ]
+
+        preAuthIdleLogoutSeconds: 180
+        idleLogoutSeconds: 900
+
+        failedLogin: {
+            disconnect: 3
+            lockAccount: 9
+            autoUnlockMinutes: 360
+            perAddress: 10
+            perAddressWindowMinutes: 10
+        }
+    }
+
+    loginServers: {
+        //  Telnet is bound inside the container and published only on the
+        //  VM's loopback (127.0.0.1:2323) for SysOp maintenance over SSH.
+        //  The WebSocket server below carries telnet-over-WebSocket too and
+        //  uses this block's firstMenu.
+        telnet: {
+            port: 8888
+            enabled: true
+            firstMenu: telnetConnected
+        }
+
+        ssh: {
+            port: 8889
+            enabled: false
+        }
+
+        webSocket: {
+            //  The portal gateway terminates nothing itself; TLS ends at the
+            //  nginx VM. "proxied" makes ENiGMA trust X-Forwarded-For /
+            //  X-Forwarded-Proto from trustedProxies only.
+            proxied: true
+            ws: {
+                port: 8810
+                enabled: true
+            }
+            wss: {
+                port: 8811
+                enabled: false
+            }
+        }
+    }
+
+    contentServers: {
+        web: {
+            //  Public hostname, used to build links (file downloads, password
+            //  reset). The portal proxies /_enig/* through to this server.
+            domain: "@environment:SPHINX_DOMAIN"
+            overrideUrlPrefix: "@environment:SPHINX_PUBLIC_URL"
+            proxied: true
+
+            http: {
+                enabled: true
+                port: 8080
+            }
+            https: {
+                enabled: false
+                port: 8443
+            }
+
+            handlers: {
+                webFinger: {
+                    enabled: false
+                }
+                activityPub: {
+                    enabled: false
+                }
+                restApi: {
+                    enabled: false
+                }
+                systemGeneral: {
+                    enabled: false
+                }
+                nodeInfo2: {
+                    enabled: false
+                }
+            }
+        }
+
+        gopher: {
+            enabled: false
+            port: 8070
+        }
+    }
+
+    chatServers: {
+        //  ENiGMA switches chat servers on and off by module file name
+        //  (core/servers/chat/mrc_multiplexer.js); "mrc.enabled" below is
+        //  not read by v0.7.0.
+        mrc_multiplexer: {
+            enabled: "@environment:ENIGMA_MRC_ENABLED:boolean"
+        }
+
+        //  Multi Relay Chat (inter-BBS chat). Optional; no sign-up needed.
+        mrc: {
+            serverHostname: mrc.bottomlessabyss.net
+            serverPort: 5000
+            serverSslPort: 5001
+            useSsl: true
+            verifyCertificate: true
+            retryDelay: 10000
+            multiplexerPort: 5000
+            infoWeb: "@environment:SPHINX_PUBLIC_URL"
+            infoTelnet: n/a
+            infoSsh: n/a
+            infoSysop: SysOp
+            infoDesc: The Sphinx BBS
+        }
+    }
+
+    //
+    //  Outbound email (password resets, 2FA enrolment). Optional: without a
+    //  transport, the SysOp resets passwords with
+    //    docker compose exec enigma ./oputil.js user pw USERNAME NEWPASS
+    //  To enable, uncomment and set SMTP_* in .env.
+    //
+    email: {
+        //  defaultFrom: "@environment:SMTP_FROM"
+        //  transport: {
+        //      host: "@environment:SMTP_HOST"
+        //      port: "@environment:SMTP_PORT:number"
+        //      secure: false
+        //      auth: {
+        //          user: "@environment:SMTP_USER"
+        //          pass: "@environment:SMTP_PASS"
+        //      }
+        //  }
+    }
+
+    messageConferences: {
+        the_sphinx: {
+            name: The Sphinx
+            desc: Local discussion at The Sphinx
+            sort: 1
+            default: true
+            areas: {
+                general: {
+                    name: General
+                    desc: General chatter and announcements
+                    sort: 1
+                    default: true
+                }
+                doors_talk: {
+                    name: Door Talk
+                    desc: Strategies, brags and complaints about the doors
+                    sort: 2
+                }
+                retro_tech: {
+                    name: Retro Tech
+                    desc: Old iron, DOS, modems and the BBS days
+                    sort: 3
+                }
+            }
+        }
+    }
+
+    scannerTossers: {
+        ftn_bso: {}
+    }
+
+    fileBase: {
+        //  Relative storage tags resolve under this prefix; the container
+        //  links /enigma-bbs/file_base to the filebase volume.
+        areaStoragePrefix: /enigma-bbs/file_base/
+
+        storageTags: {
+            sphinx_vault: vault
+            sphinx_uploads: uploads
+        }
+
+        areas: {
+            the_vault: {
+                name: The Vault
+                desc: Curated downloads from the SysOp
+                storageTags: [ "sphinx_vault" ]
+                //  read: everyone; write (upload): sysops only
+                acs: {
+                    write: GM[sysops]
+                }
+            }
+            uploads: {
+                name: Uploads
+                desc: User uploads (held for SysOp review)
+                storageTags: [ "sphinx_uploads" ]
+                acs: {
+                    read: GM[sysops]
+                    write: GM[users]
+                }
+            }
+        }
+    }
+
+    archives: {}
+    fileTransferProtocols: {}
+
+    eventScheduler: {
+        events: {}
+    }
+}

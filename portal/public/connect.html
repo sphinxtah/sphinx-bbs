@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>The Sphinx BBS · Terminal</title>
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/sphinx.css">
+    <script type="module" src="/vendor/altcha/main/altcha.js"></script>
+</head>
+<body class="terminal">
+    <header class="bar">
+        <a class="name" href="/" style="text-decoration:none">THE SPHINX BBS</a>
+        <span class="status" id="status"><span class="dot">■</span> offline</span>
+    </header>
+
+    <div class="term-wrap">
+        <div id="term" aria-label="BBS terminal"></div>
+
+        <div class="overlay" id="gate">
+            <section class="box">
+                <h2 id="gate-title">ANSWER THE SPHINX</h2>
+                <p id="gate-text">Proving you're a person, not a bot. This takes a few seconds and needs no clicking.</p>
+                <altcha-widget id="altcha" challenge="/api/altcha/challenge" auto="onload"
+                    configuration='{"hideLogo":true,"hideFooter":true,"minDuration":600}'></altcha-widget>
+                <p class="dim" id="gate-detail"></p>
+                <p><button class="cta" id="retry" hidden>[ CALL AGAIN ]</button></p>
+            </section>
+        </div>
+    </div>
+
+    <script type="module" src="/js/connect.js"></script>
+</body>
+</html>

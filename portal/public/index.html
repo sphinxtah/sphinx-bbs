@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Sphinx BBS</title>
+    <meta name="description" content="The Sphinx BBS: a retro bulletin board system with classic DOS door games, in your browser.">
+    <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/sphinx.css">
+</head>
+<body>
+    <header class="bar">
+        <span class="name">THE SPHINX BBS</span>
+        <span class="status" id="status"><span class="dot">■</span> checking the line...</span>
+    </header>
+
+    <main class="landing">
+<pre class="banner" aria-label="The Sphinx">
+ ███████╗██████╗ ██╗  ██╗██╗███╗   ██╗██╗  ██╗
+ ██╔════╝██╔══██╗██║  ██║██║████╗  ██║╚██╗██╔╝
+ ███████╗██████╔╝███████║██║██╔██╗ ██║ ╚███╔╝
+ ╚════██║██╔═══╝ ██╔══██║██║██║╚██╗██║ ██╔██╗
+ ███████║██║     ██║  ██║██║██║ ╚████║██╔╝ ██╗
+ ╚══════╝╚═╝     ╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝
+</pre>
+        <p class="tagline">─── B · B · S ─── ask the right question and the gate will open</p>
+
+        <p class="center">
+            <a class="cta" id="enter" href="/connect">[ ENTER THE SPHINX ]</a>
+        </p>
+        <p class="center notice" id="closed-note" hidden></p>
+
+        <div class="grid">
+            <section class="box">
+                <h2>WHAT IS THIS?</h2>
+                <p>A bulletin board system, the way it was in 1994: ANSI art, message areas,
+                    a file vault, one-liners, and door games. No app to install; the terminal
+                    runs right in your browser.</p>
+            </section>
+            <section class="box">
+                <h2>DOOR GAMES</h2>
+                <ul class="plain">
+                    <li><b>Legend of the Red Dragon</b>, hosted here, full multi-node</li>
+                    <li><b>Food Fight!</b>, hosted here</li>
+                    <li>DoorParty! and BBSLink game servers</li>
+                </ul>
+            </section>
+            <section class="box">
+                <h2>FIRST CALL?</h2>
+                <p>Press <span class="key">[<b>ENTER THE SPHINX</b>]</span>. Your browser solves a quick
+                    puzzle to prove it isn't a bot, then you're connected.</p>
+                <p>At the login screen choose <span class="key">[<b>APPLY</b>]</span> to make an account.
+                    Accounts are free and local to this board.</p>
+            </section>
+            <section class="box">
+                <h2>HOUSE RULES</h2>
+                <ul class="plain">
+                    <li>Be decent. The SysOp's word is final.</li>
+                    <li>One account per person; no bots.</li>
+                    <li>Keep handles and posts family-friendly.</li>
+                </ul>
+            </section>
+        </div>
+
+        <section class="box">
+            <h2>TIPS</h2>
+            <p>Best on a keyboard. On phones a key bar appears for ESC, arrows and friends.
+                Use the terminal's toolbar for fullscreen, the CRT effect, and file transfers (ZModem).</p>
+            <p class="dim">Have your own terminal (SyncTERM, NetRunner)? This board is web-only for now.</p>
+        </section>
+    </main>
+
+    <footer>
+        The Sphinx BBS · powered by ENiGMA½ and enig-term · DOS doors via dosemu2
+    </footer>
+
+    <script type="module" src="/js/status.js"></script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+/* The Sphinx BBS portal — CGA palette, Wildcat!-era chrome */
+:root {
+    --black: #000;
+    --blue: #0000aa;
+    --cyan: #00aaaa;
+    --brown: #aa5500;
+    --lgray: #aaaaaa;
+    --dgray: #555555;
+    --lblue: #5555ff;
+    --lcyan: #55ffff;
+    --yellow: #ffff55;
+    --white: #ffffff;
+    --mono: "Perfect DOS VGA 437", "Px437 IBM VGA 8x16", "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    background: var(--black);
+    color: var(--lgray);
+    font-family: var(--mono);
+    font-size: 16px;
+    line-height: 1.35;
+}
+
+a { color: var(--lcyan); }
+a:hover, a:focus { color: var(--yellow); }
+
+.bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background: var(--blue);
+    color: var(--white);
+    padding: 0.35rem 1rem;
+}
+.bar .name { color: var(--yellow); font-weight: bold; letter-spacing: 0.08em; }
+.bar .status { color: var(--white); }
+.bar .status .dot { color: var(--lcyan); }
+
+main.landing {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.banner {
+    color: var(--yellow);
+    text-align: center;
+    white-space: pre;
+    font-size: clamp(5px, 1.55vw, 14px);
+    line-height: 1.05;
+    margin: 1rem 0 0.25rem;
+    text-shadow: 0 0 6px rgba(255, 255, 85, 0.25);
+}
+.tagline { text-align: center; color: var(--lcyan); margin: 0 0 1.75rem; }
+
+.box {
+    border: 3px double var(--cyan);
+    padding: 1rem 1.25rem;
+    margin: 0 0 1.25rem;
+    position: relative;
+}
+.box > h2 {
+    position: absolute;
+    top: -0.8rem;
+    left: 1rem;
+    margin: 0;
+    padding: 0 0.4rem;
+    background: var(--black);
+    color: var(--yellow);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+}
+.box p { margin: 0.4rem 0; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.25rem; }
+
+.key { color: var(--lblue); }
+.key b { color: var(--yellow); font-weight: normal; }
+
+.cta {
+    display: inline-block;
+    background: var(--blue);
+    color: var(--yellow);
+    border: 2px solid var(--lcyan);
+    padding: 0.6rem 1.4rem;
+    font: inherit;
+    font-size: 1.1rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+.cta:hover, .cta:focus { background: var(--cyan); color: var(--black); outline: none; }
+.cta[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.center { text-align: center; margin: 1.5rem 0; }
+
+.notice { color: var(--yellow); }
+.dim { color: var(--dgray); }
+ul.plain { list-style: none; padding: 0; margin: 0.4rem 0; }
+ul.plain li::before { content: "■ "; color: var(--brown); }
+
+footer { color: var(--dgray); text-align: center; padding: 1rem; font-size: 0.85rem; }
+
+/* ---------------------------------------------------------- terminal page */
+body.terminal { height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+.term-wrap { flex: 1; position: relative; min-height: 0; background: #000; }
+#term { position: absolute; inset: 0; }
+
+.overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 10;
+}
+.overlay[hidden] { display: none; }
+.overlay .box { max-width: 36rem; width: calc(100% - 2rem); background: var(--black); }
+.overlay .box p { text-align: center; }
+.overlay altcha-widget { display: block; margin: 1rem auto 0.5rem; max-width: 20rem; }
+
+.blink { animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .blink { animation: none; }
+}
