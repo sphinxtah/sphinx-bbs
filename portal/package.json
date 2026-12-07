@@ -1,6 +1,6 @@
 {
     "name": "sphinx-bbs-portal",
-    "version": "1.0.0",
+    "version": "0.1.0",
     "private": true,
     "description": "Web portal and gated WebSocket gateway for The Sphinx BBS",
     "type": "module",
