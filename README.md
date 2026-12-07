@@ -2,8 +2,9 @@
 
 A retro bulletin board system you reach from a web browser, built for one job:
 playing classic DOS door games together. Callers get **Doors** (Legend of the
-Red Dragon in true multi-node, Food Fight!), **Private Mail** and **Message
-Areas**, and nothing else to wade through. It looks and feels like a 1990s
+Red Dragon and LORD II: New World in true multi-node, Trade Wars 2002, Food
+Fight!, BarneySplat!, Dope Wars), **Private Mail** and **Message Areas**, and
+nothing else to wade through. It looks and feels like a 1990s
 Wildcat!-era board, but runs on modern, self-hosted software in Docker.
 
 **Version:** 0.1.0 (see [CHANGELOG.md](CHANGELOG.md))
@@ -29,7 +30,7 @@ git clone https://github.com/sphinxtah/sphinx-bbs.git && cd sphinx-bbs
 sudo ./scripts/bootstrap-vm.sh --proxy-ip 10.10.50.2 --ssh-from 10.10.0.0/16   # Docker, firewall
 ./scripts/init.sh                      # .env + secrets + data dirs + image build
 #   copy your door folders into ./doors (see doors/README.md)
-docker compose run --rm doorkit        # install LORD, Food Fight!
+docker compose run --rm doorkit        # install the doors in ./doors
 docker compose up -d
 ./scripts/sysop.sh create <handle>     # the SysOp account (asks for a password)
 #   test from your LAN, then open it to the world:
@@ -71,7 +72,7 @@ SysOp-only main menu commands (not drawn on the screen; members of the
 
 ## What is not in this repo
 
-Door game files (LORD, Food Fight!, …) are third-party software and are never
+Door game files (LORD, Trade Wars 2002, …) are third-party software and are never
 committed; put them in `doors/` on the server. `data/` (user database,
 messages, door saves) and `.env` (secrets) are ignored by git.
 

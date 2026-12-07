@@ -82,7 +82,19 @@ Details that matter:
   (originals kept as `*.orig`): calibration no longer divides, and `Delay()`
   uses BIOS INT 15h/86h, so delays are real time and dosemu2 can sleep
   instead of spinning.
-* **Per-node files.** `NODE<n>.DAT` (LORD) and `FF.CFG` (Food Fight!) are
+* **Local-only programs (`io: console`).** Some "doors" never touch the
+  serial port: Dope Wars draws on the PC screen with Turbo C `conio` and
+  relied on DOORWAY/GATEWAY to mirror the screen to the modem. For those the
+  launcher runs dosemu2 in terminal mode (`-t`) on an 80x25 pty and socat
+  joins that pty to the caller's socket, so the PC screen is sent as ANSI
+  (CP437 passed through) and the caller's keys are the PC keyboard. Hang-up
+  closes the pty, which ends the DOS session.
+* **Daily maintenance.** `doorkit --maint` runs each door's `maint` commands
+  headless in its directory (Trade Wars' `EXTERN`), from cron.
+* **Process reaping.** The enigma container runs with `init: true`: its PID 1,
+  pm2-runtime, does not reap orphaned children, and every door session leaves
+  some (dosemu2 forks, socat).
+* **Per-node files.** `NODE<n>.DAT` (LORD, LORD II) and `FF.CFG` (Food Fight!) are
   written per session from templates in `doors/doors.json`, so any node
   number works and there is no fixed node limit.
 

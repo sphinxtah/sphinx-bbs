@@ -2,6 +2,32 @@
 
 All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+- **Four new doors.** `LORD2` (LORD II: New World, real-time multi-node),
+  `TW` (Trade Wars 2002 3.09), `BS` (BarneySplat!) and `DW` (Dope Wars).
+  Trade Wars and BarneySplat! take one caller at a time (see
+  `doors/README.md`).
+- **Console doors.** `"io": "console"` runs programs that only draw on the
+  PC screen (Dope Wars) in dosemu2's terminal mode, with the caller's
+  terminal as screen and keyboard.
+- **Daily door maintenance.** `docker compose run --rm doorkit --maint` runs
+  each door's `maint` commands (Trade Wars' `EXTERN`); cron runs it nightly.
+- Doorkit `setup` steps can use a `marker` file instead of `creates`, and a
+  door can opt out of the Runtime error 200 patch with `"patchTp7": false`
+  (TW2002 checksums its own program files).
+
+### Fixed
+- **Zombie processes.** Every finished door session left defunct
+  `dosemu2.bin` and `socat` processes in the enigma container, because its
+  PID 1 (pm2-runtime) does not reap orphans. The container now runs with
+  `init: true`.
+
+### Changed
+- The connect screen, main menu, login screen and web landing page list the
+  new games.
+
 ## [0.1.0] - 2026-12-06
 
 The first running version: a board for playing door games together.

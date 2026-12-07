@@ -220,8 +220,10 @@ def connect_screen():
                    (" as your user name to make an account.", LGRAY, BLACK)])
     s.rich(9, 17, [("Returning? ", LGRAY, BLACK), ("Enter your handle", YELLOW, BLACK),
                    (" and password.", LGRAY, BLACK)])
-    s.rich(9, 18, [("Doors: ", LGRAY, BLACK), ("Legend of the Red Dragon", LCYAN, BLACK), (" · ", DGRAY, BLACK),
-                   ("Food Fight!", LCYAN, BLACK)])
+    s.rich(9, 18, [("Doors: ", LGRAY, BLACK), ("LORD", LCYAN, BLACK), (" · ", DGRAY, BLACK),
+                   ("LORD II", LCYAN, BLACK), (" · ", DGRAY, BLACK), ("Trade Wars", LCYAN, BLACK),
+                   (" · ", DGRAY, BLACK), ("Food Fight!", LCYAN, BLACK), (" · ", DGRAY, BLACK),
+                   ("more", LCYAN, BLACK)])
     s.rich(9, 19, [("Powered by ", DGRAY, BLACK), ("ENiGMA½", LGRAY, BLACK),
                    ("  ·  best viewed in 80x25, CP437", DGRAY, BLACK)])
     s.center(22, "Connecting to The Sphinx...", DGRAY)
@@ -246,7 +248,7 @@ def main_menu():
     title_bar(s, 0, "THE SPHINX BBS", "MAIN MENU")
     s.box(12, 3, 56, 11, CYAN, BLACK, True, "THE SPHINX AWAITS", YELLOW)
     rows = [
-        ("D", "Doors & Games", "LORD, Food Fight! and friends"),
+        ("D", "Doors & Games", "LORD, Trade Wars and friends"),
         ("E", "Private Mail", "Letters to other callers"),
         ("M", "Message Areas", "Public discussion boards"),
         ("G", "Goodbye", "Log off"),

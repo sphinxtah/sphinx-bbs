@@ -10,7 +10,9 @@
 //       share one directory, which is how LORD does multi-node)
 //    2. writes the door's per-session files (e.g. LORD's NODE<n>.DAT)
 //    3. runs the door in dosemu2 as the unprivileged "doors" user, with
-//       COM1 piped to the session socket through socat
+//       COM1 piped to the session socket through socat (io: fossil), or,
+//       for programs that only drive the local screen (io: console), with
+//       dosemu2's terminal on a pty that socat bridges to the socket
 //    4. on hang-up (ENiGMA sends SIGHUP), gives the door graceSeconds to see
 //       carrier loss and save, then stops it
 //
@@ -21,6 +23,7 @@ import path from 'node:path';
 
 import {
     DOORS_DIR,
+    consoleWrapper,
     DOOR_DRIVE,
     HOMES_DIR,
     INSTALLED_MANIFEST,
@@ -124,9 +127,10 @@ async function main() {
         fs.writeFileSync(target, crlf(fill(text, vars) + '\n'));
     }
 
+    const consoleIo = door.io === 'console';
     const runBat = [
         '@ECHO OFF',
-        'FOSSIL > NUL', //  dosemu2's built-in FOSSIL driver for COM1
+        ...(consoleIo ? ['CLS'] : ['FOSSIL > NUL']), //  dosemu2's built-in FOSSIL driver for COM1
         ...doorDriveBatch(programDir),
         ...door.run.map(l => fill(l, vars)),
         'EXITEMU',
@@ -134,7 +138,10 @@ async function main() {
     fs.writeFileSync(path.join(nodeDir, 'RUN.BAT'), crlf(runBat + '\n'));
 
     const rcFile = path.join(home, 'dosemurc');
-    fs.writeFileSync(rcFile, dosemurc({ comExec: `socat - TCP:127.0.0.1:${port}` }));
+    fs.writeFileSync(
+        rcFile,
+        consoleIo ? dosemurc({ console: true }) : dosemurc({ comExec: `socat - TCP:127.0.0.1:${port}` })
+    );
     chownR(nodeDir, ids);
     chownR(home, ids);
     for (const rel of Object.keys(door.sessionFiles)) {
@@ -145,7 +152,14 @@ async function main() {
     const log = fs.openSync(path.join(home, 'dosemu.out'), 'w');
     //  -K puts DOS in the door directory on whatever drive dosemu2 picks, so
     //  the batch file is named relative to it; RUN.BAT then moves to G:
-    const argv = dosemuArgv({ home, rcFile, programDir, command: `NODES\\NODE${node}\\RUN.BAT` });
+    let argv = dosemuArgv({ home, rcFile, programDir, command: `NODES\\NODE${node}\\RUN.BAT`, console: consoleIo });
+    if (consoleIo) {
+        //  socat gives dosemu2 a pty as its terminal and joins it to the
+        //  caller's socket; when either side closes, the other is hung up
+        const wrapper = path.join(home, 'console.sh');
+        fs.writeFileSync(wrapper, consoleWrapper(argv, path.join(home, 'dosemu.out')), { mode: 0o755 });
+        argv = ['socat', `TCP:127.0.0.1:${port}`, `EXEC:${wrapper},pty,setsid,ctty,rawer`];
+    }
     //  detached: its own session and process group, so the pty hang-up that
     //  ENiGMA's disconnect causes does not kill DOS before the door saves
     const child = spawn(argv[0], argv.slice(1), { detached: true, stdio: ['ignore', log, log] });

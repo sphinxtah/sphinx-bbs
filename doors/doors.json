@@ -52,6 +52,44 @@
             "graceSeconds": 20
         },
         {
+            "id": "lord2",
+            "command": "LORD2",
+            "name": "LORD II: New World",
+            "desc": "real-time multi-node RPG",
+            "source": "Legend of the Red Dragon 2 New World",
+            "dosDir": "LORD2",
+            "dropFile": "DOOR",
+            "nodeMax": 0,
+            "exclude": [
+                "LOCAL.BAT",
+                "FAST.BAT"
+            ],
+            "sessionFiles": {
+                "NODE{node}.DAT": [
+                    "**Seth Able's Node Data System, for node {node}",
+                    "BBSNAME {bbsName}",
+                    "BBSTYPE DOORSYS",
+                    "COMPORT 1",
+                    "FOSSIL",
+                    "LOCKBAUD 38400",
+                    "STATUS OFF",
+                    "STATFORE 3",
+                    "STATBACK 7",
+                    ";NODE1",
+                    "NODIRECT",
+                    ";UNUSED",
+                    "BBSDROP {nodeDirDos}",
+                    ";UNUSED",
+                    ";UNUSED",
+                    ";UNUSED"
+                ]
+            },
+            "run": [
+                "CALL LORD2.BAT {node}"
+            ],
+            "graceSeconds": 20
+        },
+        {
             "id": "foodfight",
             "command": "FF",
             "name": "Food Fight!",
@@ -96,6 +134,99 @@
                 "FOODFITE {nodeDirDos}\\FF.CFG"
             ],
             "graceSeconds": 15
+        },
+        {
+            "id": "barneysplat",
+            "command": "BS",
+            "name": "BarneySplat!",
+            "desc": "splat the purple dino",
+            "source": "Barney Splat",
+            "dosDir": "BSPLAT",
+            "dropFile": "DOOR",
+            "nodeMax": 1,
+            "exclude": [
+                "DOOR.SYS",
+                "BSWELC.BAK"
+            ],
+            "run": [
+                "BS /S:{nodeDirDos}\\"
+            ],
+            "graceSeconds": 10
+        },
+        {
+            "id": "tw2002",
+            "command": "TW",
+            "name": "Trade Wars 2002",
+            "desc": "space trading (1 player)",
+            "source": "Trade Wars 2002",
+            "dosDir": "TW2002",
+            "dropFile": "DOOR",
+            "nodeMax": 1,
+            "patchTp7": false,
+            "exclude": [
+                "TWPGM.EXE",
+                "TWSUPP.EXE",
+                "TWGOLD.EXE",
+                "INSTALL.BAT",
+                "INSTALL.DIR"
+            ],
+            "setup": [
+                {
+                    "run": "BIGBANG.EXE",
+                    "keys": [
+                        "N",
+                        "Z\\r"
+                    ],
+                    "keyDelayMs": 3000,
+                    "creates": "TWSECT.DAT"
+                },
+                {
+                    "run": "TEDIT.EXE",
+                    "keys": [
+                        "O",
+                        "1\\r",
+                        "B",
+                        "\\r",
+                        "C",
+                        "7",
+                        "I",
+                        "2\\r",
+                        "X",
+                        "Q"
+                    ],
+                    "keyDelayMs": 1500,
+                    "marker": "TWNODE1.OK"
+                }
+            ],
+            "run": [
+                "COPY {nodeDirDos}\\DOOR.SYS G:\\DOOR.SYS > NUL",
+                "TW2002 TWNODE=1 SHARE"
+            ],
+            "maint": [
+                "EXTERN MULTITASK=YES"
+            ],
+            "graceSeconds": 30
+        },
+        {
+            "id": "dopewars",
+            "command": "DW",
+            "name": "Dope Wars",
+            "desc": "30 days to pay off Vinnie",
+            "source": "dopewars",
+            "dosDir": "DOPEWARS",
+            "dropFile": "DOOR",
+            "nodeMax": 0,
+            "io": "console",
+            "exclude": [
+                "DOPEWARS.EXE",
+                "DOPEWARS.C",
+                "DOPEDOOR.C",
+                "ARCHIVES.BBS"
+            ],
+            "run": [
+                "DOPEDOOR"
+            ],
+            "graceSeconds": 5
         }
     ]
 }

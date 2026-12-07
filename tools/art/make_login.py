@@ -230,7 +230,7 @@ def welcome_box(s):
     title = 'Welcome to The Sphinx BBS'
     s.put(x + (w - len(title)) // 2, y + 1, title, WHITE)
     left = ['Door Games', 'Private Mail', 'Message Boards', 'Multi-Node Play']
-    right = ['L.O.R.D.', 'Food Fight!', 'Trash Talk', 'More Soon...']
+    right = ['L.O.R.D. & II', 'Trade Wars', 'Food Fight!', 'And More...']
     for i, (a, b) in enumerate(zip(left, right)):
         s.rich(x + 2, y + 3 + i, [('»', YELLOW, BLACK), (' ' + a, LGRAY, BLACK)])
         s.put(x + 20, y + 3 + i, '│', MAGENTA)

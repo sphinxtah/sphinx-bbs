@@ -5,12 +5,15 @@
 //      docker compose run --rm doorkit                # install new doors
 //      docker compose run --rm doorkit --update       # also refresh program files
 //      docker compose run --rm doorkit --check        # validate only
+//      docker compose run --rm doorkit --maint        # daily door maintenance
 //
 //  For each door it:
 //    * copies the door folder into the DOS volume (data/dos/doors/<DOSDIR>),
 //      never overwriting game data (player files etc.)
 //    * patches Turbo Pascal 7 "Runtime error 200" in every .EXE/.OVR
 //    * runs one-time setup steps (e.g. LORDCFG to create LORD.DAT)
+//    * with --maint, runs each installed door's daily "maint" commands
+//      instead (e.g. Trade Wars' EXTERN); schedule it from cron
 //    * writes the Doors menu (enigma/config/menus/sphinx-doors-local.hjson)
 //      and its ANSI screen
 //  Restart ENiGMA½ afterwards (docker compose restart enigma): it re-reads a
@@ -28,6 +31,8 @@ import {
     HOMES_DIR,
     INSTALLED_MANIFEST,
     chownR,
+    crlf,
+    doorDriveBatch,
     doorUserIds,
     dosemuArgv,
     dosemurc,
@@ -46,6 +51,7 @@ const OPTS = {
     launcher: process.env.DOORKIT_LAUNCHER || '/sphinx/doorkit/dosdoor.mjs',
     update: args.includes('--update'),
     check: args.includes('--check'),
+    maint: args.includes('--maint'),
 };
 
 const log = (...m) => console.log('[doorkit]', ...m);
@@ -121,11 +127,16 @@ function installFiles(door, ids) {
 
 //  Run a DOS program once, feeding it keystrokes, to create config files
 //  that only an interactive setup program can make (LORDCFG -> LORD.DAT).
+//  A step is done once its "creates" file exists or, for programs that only
+//  change files that already exist (e.g. TEDIT's node records), once the
+//  doorkit has written the step's "marker" file after running it.
 function runSetup(door, step, dest, ids) {
     const creates = step.creates;
     if (creates && fs.readdirSync(dest).some(n => n.toUpperCase() === creates.toUpperCase())) {
         return Promise.resolve(false);
     }
+    const marker = step.marker ? path.join(dest, step.marker.toUpperCase()) : null;
+    if (marker && fs.existsSync(marker)) return Promise.resolve(false);
     const home = path.join(HOMES_DIR, 'setup');
     fs.mkdirSync(home, { recursive: true });
     const rcFile = path.join(home, 'dosemurc');
@@ -147,8 +158,46 @@ function runSetup(door, step, dest, ids) {
             if (creates && !fs.readdirSync(dest).some(n => n.toUpperCase() === creates.toUpperCase())) {
                 return reject(new Error(`${door.id}: setup did not create ${creates}`));
             }
+            if (marker) fs.writeFileSync(marker, `done by the Sphinx doorkit ${new Date().toISOString()}\r\n`);
             chownR(dest, ids);
             resolve(true);
+        });
+    });
+}
+
+//  Daily maintenance: run a door's "maint" DOS commands in its directory
+//  (as G:\\, like a session), headless, with a time limit.
+function runMaint(door, ids) {
+    const dest = path.join(DOORS_DIR, door.dosDir);
+    if (!fs.existsSync(dest)) {
+        log(`${door.id}: not installed, skipping maintenance`);
+        return Promise.resolve();
+    }
+    const dir = path.join(dest, 'NODES', 'MAINT');
+    fs.mkdirSync(dir, { recursive: true });
+    const bat = ['@ECHO OFF', ...doorDriveBatch(dest), ...door.maint, 'EXITEMU'].join('\n');
+    fs.writeFileSync(path.join(dir, 'RUN.BAT'), crlf(bat + '\n'));
+    const home = path.join(HOMES_DIR, 'maint');
+    fs.mkdirSync(home, { recursive: true });
+    const rcFile = path.join(home, 'dosemurc');
+    fs.writeFileSync(rcFile, dosemurc());
+    chownR(home, ids);
+    chownR(path.join(dest, 'NODES'), ids);
+    const argv = dosemuArgv({ home, rcFile, programDir: dest, command: 'NODES\\MAINT\\RUN.BAT' });
+    const limit = (door.maintTimeoutSeconds || 600) * 1000;
+    log(`${door.id}: maintenance: ${door.maint.join(' ; ')}`);
+    return new Promise(resolve => {
+        const started = Date.now();
+        const child = spawn(argv[0], argv.slice(1), { stdio: ['ignore', 'ignore', 'ignore'] });
+        const killer = setTimeout(() => {
+            log(`${door.id}: maintenance still running after ${limit / 1000}s; stopping it`);
+            child.kill('SIGKILL');
+        }, limit);
+        child.on('exit', code => {
+            clearTimeout(killer);
+            chownR(dest, ids);
+            log(`${door.id}: maintenance finished in ${Math.round((Date.now() - started) / 1000)}s (exit ${code})`);
+            resolve();
         });
     });
 }
@@ -210,6 +259,13 @@ async function main() {
     }
 
     const ids = doorUserIds();
+    if (OPTS.maint) {
+        //  the installed manifest, so maintenance matches what callers run
+        const installed = fs.existsSync(INSTALLED_MANIFEST) ? loadManifest(INSTALLED_MANIFEST) : m;
+        for (const door of installed.doors.filter(d => d.maint.length)) await runMaint(door, ids);
+        log('maintenance done');
+        return;
+    }
     fs.mkdirSync(DOORS_DIR, { recursive: true });
     fs.mkdirSync(HOMES_DIR, { recursive: true });
     for (const door of m.doors) {

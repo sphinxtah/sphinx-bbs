@@ -21,6 +21,9 @@ services:
       args:
         ENIGMA_REF: ${ENIGMA_REF:-v0.7.0}
     restart: unless-stopped
+    #  tini as PID 1: pm2-runtime does not reap orphaned children, so every
+    #  finished door session used to leave zombie dosemu2/socat processes
+    init: true
     stop_grace_period: 40s
     environment:
       TZ: ${TZ:-America/Phoenix}
@@ -94,6 +97,7 @@ services:
   doorkit:
     <<: *enigma-image
     profiles: ["tools"]
+    init: true
     entrypoint: ["/usr/local/bin/sphinx-entrypoint.sh", "node", "/sphinx/doorkit/install-doors.mjs"]
     network_mode: none
     volumes:

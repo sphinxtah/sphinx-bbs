@@ -26,7 +26,7 @@ docker compose build
 
 echo
 echo "Next:"
-echo "  1. docker compose run --rm doorkit     # install LORD, Food Fight! from ./doors"
+echo "  1. docker compose run --rm doorkit     # install the doors in ./doors"
 echo "  2. docker compose up -d"
 echo "  3. From your LAN, open the portal and APPLY: the first account is the SysOp."
 echo "  4. Set PORTAL_MODE=public in .env, then: docker compose up -d portal"
