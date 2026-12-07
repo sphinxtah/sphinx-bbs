@@ -91,8 +91,8 @@
         //  group automatically. Create it during setup, before the portal is
         //  switched to public mode (see docs/DEPLOY.md).
         newUserNames: [ "new", "apply" ]
+        //  "sysop" is left free on purpose: it is this board's SysOp handle.
         badUserNames: [
-            sysop
             admin
             administrator
             root
