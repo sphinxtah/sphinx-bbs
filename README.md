@@ -47,8 +47,8 @@ why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Doors: [doors/README.md](door
 | Reset a password | `./scripts/sysop.sh password <handle>` |
 | ENiGMA½ admin CLI | `docker compose exec enigma ./oputil.js user list` |
 | Local SysOp telnet | `ssh -L 2323:127.0.0.1:2323 you@vm`, then SyncTERM to `localhost:2323` |
-| Add/refresh doors | edit `doors/doors.json`, then `docker compose run --rm doorkit` |
-| Update to a new release | `git pull && docker compose up -d --build && docker compose run --rm doorkit` |
+| Add/refresh doors | edit `doors/doors.json`, then `docker compose run --rm doorkit && docker compose restart enigma` |
+| Update to a new release | `git pull && docker compose up -d --build && docker compose run --rm doorkit && docker compose restart enigma` |
 | Close the board for maintenance | `PORTAL_MODE=closed` in `.env`, `docker compose up -d portal` |
 | Backup | `./scripts/backup.sh` |
 

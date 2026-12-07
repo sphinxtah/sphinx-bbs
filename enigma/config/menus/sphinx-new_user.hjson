@@ -1,13 +1,12 @@
 {
 	menus: {
-		//  A quick preamble - defaults to warning about broken terminals
+		//  The stock preamble (NEWUSER1) tells callers to get a "proper BBS
+		//  terminal"; on this web-only board that is wrong, so go straight
+		//  to the application.
         newUserApplicationPre: {
             desc: Applying
-            art: NEWUSER1
             next: newUserApplication
             config: {
-                pause: true
-                cls: true
                 menuFlags: [ "noHistory" ]
             }
         }

@@ -46,6 +46,7 @@ Copy door folders into `doors/` (they are git-ignored), list them in
 
 ```bash
 docker compose run --rm doorkit
+docker compose restart enigma    # load the regenerated Doors menu
 ```
 
 See [doors/README.md](../doors/README.md).

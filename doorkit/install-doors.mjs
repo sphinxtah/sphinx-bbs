@@ -13,7 +13,9 @@
 //    * runs one-time setup steps (e.g. LORDCFG to create LORD.DAT)
 //    * writes the Doors menu (enigma/config/menus/sphinx-doors-local.hjson)
 //      and its ANSI screen
-//  ENiGMA½ hot-reloads the menu; no restart needed.
+//  Restart ENiGMA½ afterwards (docker compose restart enigma): it re-reads a
+//  changed include but merges it under the menus it already has, so a
+//  regenerated doors menu only takes effect after a restart.
 //
 
 import { spawn } from 'node:child_process';
@@ -222,7 +224,7 @@ async function main() {
     fs.writeFileSync(OPTS.menuFile, menuFor(m.doors));
     chownR(HOMES_DIR, ids);
     log(`wrote ${OPTS.menuFile} and ${OPTS.artFile}`);
-    log('done. ENiGMA reloads the menu by itself.');
+    log('done. Load the new doors menu with: docker compose restart enigma');
 }
 
 main().catch(e => die(e.stack || e.message));

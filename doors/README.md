@@ -24,7 +24,9 @@ docker compose run --rm doorkit --check     # validate doors.json only
 The installer copies each door to `data/dos/doors/<dosDir>` and patches
 Turbo Pascal "Runtime error 200" in every `.EXE`/`.OVR` (originals saved as
 `.orig`). It runs one-time `setup` steps (LORDCFG creates `LORD.DAT`) and
-writes the Local Doors menu. ENiGMA½ reloads the menu by itself.
+writes the Doors menu. Then restart ENiGMA½ to load it
+(`docker compose restart enigma`; callers online are dropped): ENiGMA½
+re-reads a changed include but keeps the menus it already had.
 
 ## doors.json
 
