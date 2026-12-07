@@ -95,6 +95,14 @@ async function waitForPrevious() {
 }
 
 async function main() {
+    //  Read the drop file before anything else. ENiGMA writes every session
+    //  on a node to the same path (drop/node<n>/DOOR.SYS) and deletes it when
+    //  that session's door exits. A caller who reconnects while their
+    //  previous door is still in its hang-up grace gets the same node; when
+    //  that old door exits, ENiGMA's cleanup deletes the *new* drop file
+    //  while this launcher is still waiting below.
+    const dropData = fs.readFileSync(dropPath);
+
     await waitForPrevious();
 
     const vars = {
@@ -106,7 +114,7 @@ async function main() {
     };
 
     //  drop file -> G:\NODES\NODE<n>\DOOR.SYS (etc.)
-    fs.copyFileSync(dropPath, path.join(nodeDir, vars.dropFile));
+    fs.writeFileSync(path.join(nodeDir, vars.dropFile), dropData);
 
     //  per-session files, paths relative to the door directory
     for (const [rel, lines] of Object.entries(door.sessionFiles)) {
