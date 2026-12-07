@@ -28,6 +28,10 @@ COPY --from=enigterm /opt/enig-term /opt/enig-term
 COPY package.json ./
 COPY src ./src
 COPY public ./public
+#  The portal runs as "node", so everything it serves must be readable by
+#  others whatever the checkout's own modes are (a group-only checkout once
+#  turned every CSS/JS/image request into a 500).
+RUN chmod -R a+rX /app/package.json /app/src /app/public /opt/enig-term
 USER node
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s CMD ["node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
