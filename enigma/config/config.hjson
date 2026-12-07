@@ -92,6 +92,8 @@
         //  switched to public mode (see docs/DEPLOY.md).
         newUserNames: [ "new", "apply" ]
         //  "sysop" is left free on purpose: it is this board's SysOp handle.
+        //  This list replaces ENiGMA's default one (enigma/Dockerfile patches
+        //  that in; stock ENiGMA would merge the defaults back in).
         badUserNames: [
             admin
             administrator

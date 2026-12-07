@@ -27,6 +27,12 @@ RUN git clone --depth 1 --branch "${ENIGMA_REF}" https://github.com/NuSkooler/en
     && npm set progress=false \
     && npm ci \
     && rm -rf .git
+#  The board's users.badUserNames replaces ENiGMA's default list instead of
+#  being merged into it, as ENiGMA already does for trustedProxies. Merged,
+#  the default "sysop" could never be freed for the SysOp's own handle (a
+#  reserved name cannot even log in).
+RUN sed -i "s#^            'trustedProxies',\$#            'trustedProxies',\n            //  The Sphinx BBS: the board's reserved-name list replaces the default\n            'users.badUserNames',#" /enigma-bbs/core/config.js \
+    && grep -q "'users.badUserNames'," /enigma-bbs/core/config.js
 
 #  ---------------------------------------------------------------- runtime
 FROM ubuntu:24.04
