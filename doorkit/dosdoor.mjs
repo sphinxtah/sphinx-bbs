@@ -21,10 +21,12 @@ import path from 'node:path';
 
 import {
     DOORS_DIR,
+    DOOR_DRIVE,
     HOMES_DIR,
     INSTALLED_MANIFEST,
     chownR,
     crlf,
+    doorDriveBatch,
     doorUserIds,
     dosemuArgv,
     dosemurc,
@@ -100,7 +102,7 @@ async function main() {
         bbsName: manifest.bbsName,
         sysopName: manifest.sysopName,
         dropFile: path.basename(dropPath).toUpperCase(),
-        nodeDirDos: `G:\\NODES\\NODE${node}`,
+        nodeDirDos: `${DOOR_DRIVE}:\\NODES\\NODE${node}`,
     };
 
     //  drop file -> G:\NODES\NODE<n>\DOOR.SYS (etc.)
@@ -117,8 +119,7 @@ async function main() {
     const runBat = [
         '@ECHO OFF',
         'FOSSIL > NUL', //  dosemu2's built-in FOSSIL driver for COM1
-        'G:',
-        'CD \\',
+        ...doorDriveBatch(programDir),
         ...door.run.map(l => fill(l, vars)),
         'EXITEMU',
     ].join('\n');
@@ -134,7 +135,9 @@ async function main() {
     }
 
     const log = fs.openSync(path.join(home, 'dosemu.out'), 'w');
-    const argv = dosemuArgv({ home, rcFile, programDir, command: `G:\\NODES\\NODE${node}\\RUN.BAT` });
+    //  -K puts DOS in the door directory on whatever drive dosemu2 picks, so
+    //  the batch file is named relative to it; RUN.BAT then moves to G:
+    const argv = dosemuArgv({ home, rcFile, programDir, command: `NODES\\NODE${node}\\RUN.BAT` });
     //  detached: its own session and process group, so the pty hang-up that
     //  ENiGMA's disconnect causes does not kill DOS before the door saves
     const child = spawn(argv[0], argv.slice(1), { detached: true, stdio: ['ignore', log, log] });

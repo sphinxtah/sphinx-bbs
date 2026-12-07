@@ -43,7 +43,9 @@ writes the Local Doors menu. ENiGMA½ reloads the menu by itself.
 | `run` | DOS commands that start the door (`{node}`, `{nodeDirDos}`, `{dropFile}`, `{bbsName}`, `{sysopName}`) |
 | `graceSeconds` | after a hang-up, how long the door gets to save before it is stopped |
 
-Each session's drop file is copied to `G:\NODES\NODE<n>\`. COM1 is the
+Each session's drop file is copied to `G:\NODES\NODE<n>\`. `G:` is always
+the door's own directory: the session batch file maps it with `LREDIR`, since
+the drive dosemu2 picks by itself changes between builds. COM1 is the
 caller (dosemu2 FOSSIL loaded); every node of a door shares one directory,
 which is how multi-node doors such as LORD see each other.
 

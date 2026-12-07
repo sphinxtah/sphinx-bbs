@@ -10,6 +10,10 @@ export const HOMES_DIR = path.join(DOS_ROOT, 'home');
 export const INSTALLED_MANIFEST = path.join(DOS_ROOT, 'doors.installed.json');
 export const DOOR_USER = process.env.SPHINX_DOOR_USER || 'doors';
 
+//  Every door sees its own directory as this drive (see doorDriveBatch).
+//  Paths in doors/doors.json templates ({nodeDirDos}, G:\...) rely on it.
+export const DOOR_DRIVE = 'G';
+
 export const crlf = s => s.replace(/\r\n/g, '\n').replace(/\n/g, '\r\n');
 export const isDos83 = name =>
     /^[A-Z0-9_\-~!#$%&'()@^`{}]{1,8}(\.[A-Z0-9_\-~!#$%&'()@^`{}]{1,3})?$/i.test(name);
@@ -63,6 +67,8 @@ export function dosemurc({ comExec } = {}) {
         '$_hogthreshold = (1)',
         '$_layout = "us"',
         '$_mathco = (on)',
+        //  lets RUN.BAT map the door directory to a fixed drive letter
+        `$_lredir_paths = "${DOORS_DIR}"`,
     ];
     if (comExec) {
         //  COM1 is a pipe to a command (here: socat to ENiGMA's per-session
@@ -71,6 +77,20 @@ export function dosemurc({ comExec } = {}) {
         lines.push(`$_com1 = "exec '${comExec.replace(/'/g, '')}'"`);
     }
     return lines.join('\n') + '\n';
+}
+
+//  dosemu2 mounts the -K directory on the first free drive letter, and which
+//  letter that is changes between dosemu2 builds (G: in early builds, F: in
+//  2.0pre9 from late 2026). Door configs need a fixed one, so the session
+//  batch file maps the door directory to DOOR_DRIVE itself with LREDIR.
+export function doorDriveBatch(programDir) {
+    return [
+        `LREDIR -f ${DOOR_DRIVE}: ${programDir} > NUL`,
+        `IF NOT EXIST ${DOOR_DRIVE}:\\NUL ECHO Sphinx doorkit: cannot map ${DOOR_DRIVE}: to ${programDir}`,
+        `IF NOT EXIST ${DOOR_DRIVE}:\\NUL EXITEMU 3`,
+        `${DOOR_DRIVE}:`,
+        'CD \\',
+    ];
 }
 
 export function loadManifest(file) {
