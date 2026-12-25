@@ -30,6 +30,7 @@ import {
     chownR,
     crlf,
     doorDriveBatch,
+    doorTimeZone,
     doorUserIds,
     dosemuArgv,
     dosemurc,
@@ -164,7 +165,9 @@ async function main() {
     //  ENiGMA's disconnect causes does not kill DOS before the door saves
     const child = spawn(argv[0], argv.slice(1), { detached: true, stdio: ['ignore', log, log] });
     fs.writeFileSync(pidFile, String(child.pid));
-    logLine(`start door=${door.id} pid=${child.pid} port=${port}`);
+    const zone = doorTimeZone();
+    if (!zone.ok) logLine(`WARNING time zone "${zone.wanted}" not usable; doors run on UTC and change day at the wrong hour`);
+    logLine(`start door=${door.id} pid=${child.pid} port=${port} tz=${zone.tz}`);
 
     let hungUp = false;
     let killTimer = null;

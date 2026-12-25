@@ -100,6 +100,8 @@ services:
     init: true
     entrypoint: ["/usr/local/bin/sphinx-entrypoint.sh", "node", "/sphinx/doorkit/install-doors.mjs"]
     network_mode: none
+    environment:
+      TZ: ${TZ:-America/Phoenix} #  door maintenance shares the doors' calendar
     volumes:
       - ./enigma/config:/enigma-bbs/config
       - ./doorkit:/sphinx/doorkit:ro

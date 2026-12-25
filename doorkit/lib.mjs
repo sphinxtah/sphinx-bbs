@@ -33,6 +33,15 @@ export function chownR(target, { uid, gid }) {
     execFileSync('chown', ['-R', `${uid}:${gid}`, target]);
 }
 
+//  The board's time zone (TZ in .env) for DOS sessions. ok is false when TZ is
+//  unset or has no zone file; libc then silently runs on UTC and every door's
+//  "new day" comes at 5 pm Phoenix time instead of midnight.
+export function doorTimeZone() {
+    const tz = process.env.TZ || '';
+    const ok = /^[A-Za-z0-9_+\-/]+$/.test(tz) && fs.existsSync(path.join('/usr/share/zoneinfo', tz));
+    return { tz: ok ? tz : 'UTC', ok, wanted: tz };
+}
+
 //  A dosemu2 command line run as the unprivileged door user. dosemu2 refuses
 //  "exec" serial ports when run as root, and old DOS code has no business
 //  running as root anyway.
@@ -52,6 +61,8 @@ export function dosemuArgv({ home, rcFile, programDir, command, console = false 
         '-i',
         `HOME=${home}`,
         'PATH=/usr/local/bin:/usr/bin:/bin',
+        //  env -i drops the container's TZ, and DOS gets its clock from libc
+        `TZ=${doorTimeZone().tz}`,
         ...(console ? ['TERM=ansi', 'COLUMNS=80', 'LINES=25'] : ['TERM=dumb']),
         'dosemu',
         console ? '-t' : '-dumb',

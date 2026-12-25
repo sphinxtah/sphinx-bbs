@@ -72,6 +72,13 @@ RUN npm install -g pm2 && npm cache clean --force \
 COPY sphinx-entrypoint.sh /usr/local/bin/sphinx-entrypoint.sh
 RUN chmod +x /usr/local/bin/sphinx-entrypoint.sh
 
+#  Zone files for TZ (docker-compose.yml). Without them libc ignores TZ and
+#  runs on UTC, so the doors' daily reset came at 5 pm Phoenix time. Keep this
+#  after the autoremove above, which is what used to remove the package.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tzdata \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV ENIGMA_VERSION_STRING=${ENIGMA_REF}
 
 VOLUME /enigma-bbs/art

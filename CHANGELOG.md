@@ -24,6 +24,12 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
   (TW2002 checksums its own program files).
 
 ### Fixed
+- **The doors' day now starts at midnight local time.** The enigma image had
+  lost its zone files (`apt-get autoremove` took `tzdata` out), so `TZ` was
+  ignored and doors reset at midnight UTC, 5 pm in Phoenix. The image installs
+  `tzdata`, and the `doorkit` service gets `TZ` too. The door launcher also
+  started DOS with `env -i`, which dropped `TZ` again; it now passes `TZ` on,
+  logs it in `dosdoor.log` (`tz=`), and logs a warning if the zone is unusable.
 - **Zombie processes.** Every finished door session left defunct
   `dosemu2.bin` and `socat` processes in the enigma container, because its
   PID 1 (pm2-runtime) does not reap orphans. The container now runs with
