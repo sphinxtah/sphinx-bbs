@@ -5,6 +5,11 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 ## [Unreleased]
 
 ### Added
+- **LORD In-Game Modules.** Barak's House 2.02, The Outlands Tavern 1.6,
+  The Warrior's Graveyard 1.8, Felicity's Temple 2.1 and Dragon's Breath
+  Mountain 0.73 in LORD's Other Places menu (see `doors/README.md`).
+- Doorkit `"readOnly"`: files to mark read-only after install (Dragon's
+  Breath Mountain needs `DBREATH.EXE` read-only for multi-node use).
 - **Four new doors.** `LORD2` (LORD II: New World, real-time multi-node),
   `TW` (Trade Wars 2002 3.09), `BS` (BarneySplat!) and `DW` (Dope Wars).
   Trade Wars and BarneySplat! take one caller at a time (see

@@ -64,6 +64,7 @@ re-reads a changed include but keeps the menus it already had.
 | `io` | `fossil` (default): the door talks to the caller on COM1. `console`: for local-only programs that just draw on the PC screen (Dope Wars); the caller's terminal becomes the PC's screen and keyboard (dosemu2 terminal mode) |
 | `maint` | DOS commands for daily maintenance, run by `doorkit --maint` (see Maintenance) |
 | `patchTp7` | `false` to skip the Runtime error 200 patch |
+| `readOnly` | files (relative to the door directory) to mark read-only after install, e.g. `["DBM\\DBREATH.EXE"]`: some multi-node programs need their EXE read-only so several nodes can run it at once |
 
 Each session's drop file is copied to `G:\NODES\NODE<n>\`. `G:` is always
 the door's own directory: the session batch file maps it with `LREDIR`, since
@@ -82,12 +83,53 @@ which is how multi-node doors such as LORD see each other.
 | Trade Wars 2002 | one at a time | the unregistered copy supports a single node; every session uses TW node 1 with `DOOR.SYS` copied to `G:\` |
 | Dope Wars | any number | `io: console`; each game is separate, nothing is saved |
 
+## LORD In-Game Modules (IGMs)
+
+IGMs live in their own folders inside `doors/Legend of the Red Dragon/`, so
+the doorkit copies them with LORD and they appear under `G:\<FOLDER>`:
+
+| Other Places | Folder | Version | Run line in `3RDPARTY.DAT` |
+|---|---|---|---|
+| Travel To Barak's House | `BARAK` | 2.02 | `G:\BARAK\BARAK.EXE *` |
+| The Outlands Tavern | `OUTLANDS` | 1.6 | `G:\OUTLANDS\OUTLANDS.EXE *` |
+| The Warrior's Graveyard | `GRAVEYRD` | 1.8 | `G:\GRAVEYRD\Gravyard.exe /TLord /N* /PG:\` |
+| Felicity's Temple | `FELICITY` | 2.1 | `G:\FELICITY\Felicity.exe /TLord /N* /PG:\` |
+| Dragon's Breath Mountain | `DBM` | 0.73 | `G:\DBM\DBREATH * G:\` |
+
+Each IGM has its own setup program (`BARAKCFG`, `OTSETUP`, `GRASETUP`,
+`FELSETUP`, `DBCFG`) that writes its config and its two lines in LORD's
+`3RDPARTY.DAT`. Those files are game data under `data/dos/doors/LORD`, not
+in git: after a fresh install, run each setup program once in dosemu2
+(LORD path `G:\`, IGM path `G:\<FOLDER>\`).
+
+* Dragon's Breath Mountain 0.73 dies with "Runtime error 200" under dosemu2
+  unpatched. The doorkit's TP7 patch fixes `DBREATH.EXE` and `DBCFG.EXE`
+  (originals kept as `.orig`); no third-party patch (CTBPPAT, DBMV74P) is
+  needed. The other four IGMs were already rebuilt without the bug.
+* `DBM\DBREATH.EXE` must be read-only on multi-node systems (DBM docs):
+  `"readOnly"` in the LORD entry.
+* `DBCFG` only saves its settings when you quit it; unregistered, Cavern
+  Fights/Day (10), Max Gems (20) and Max Fairies (3) in the deposit box are
+  fixed. Bank interest is 7%/day (LORD's own bank pays 10%).
+* Rewards are the IGMs' built-in values. Daily limits: Barak's House one
+  visit (it also costs a forest fight), one grave robbed (Graveyard), one
+  blessing (Felicity), 10 cavern fights (DBM). Each IGM runs its own daily
+  reset on the first visit of a new LORD day.
+* To reset an IGM's player data delete `OUTLANDS\OUTLANDS.DAT` +
+  `OT-USAGE.TXT`, `GRAVEYRD\PLAYER.GRA` + `COMMENT.GRA`, `FELICITY\PLAYER.FEL`
+  + `WARRIOR.DAT`, or `DBM\DBMOUNT.DAT`; they are recreated on first use.
+  Delete `COMMENT.GRA` together with `PLAYER.GRA`: a leftover `COMMENT.GRA`
+  alone made Graveyard hang.
+
 ## Registration
 
 These doors run in their unregistered/shareware modes until you enter
 registration codes. Running a door publicly is subject to its own licence.
 
 * LORD: `LORDCFG` → Enter Registration Code.
+* Dragon's Breath Mountain: `DBCFG` → (R)egister (US$5 form in `DBM.REG`).
+  Barak's House, Outlands Tavern, Warrior's Graveyard and Felicity's
+  Temple are freeware.
 * Food Fight!: line 4 of `FF.CFG` (see `sessionFiles`).
 * LORD II: `L2CFG`. Unregistered, only part of the world is open.
 * Trade Wars 2002 3.09: `TEDIT`. Unregistered: one node, no other ship

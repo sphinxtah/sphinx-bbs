@@ -122,6 +122,19 @@ function installFiles(door, ids) {
         }
     }
     chownR(dest, ids);
+    //  DOS read-only attribute (dosemu2 maps it to the host write bit). Some
+    //  multi-node doors need their EXE read-only so several nodes can run it
+    //  at once under DOS file sharing, e.g. Dragon's Breath Mountain.
+    for (const rel of door.readOnly) {
+        let file = dest;
+        for (const part of rel.split(/[\\/]/)) {
+            const hit = fs.existsSync(file) && fs.readdirSync(file).find(n => n.toUpperCase() === part);
+            if (!hit) die(`${door.id}: readOnly file "${rel}" not found in data/dos/doors/${door.dosDir}`);
+            file = path.join(file, hit);
+        }
+        fs.chmodSync(file, 0o444);
+        log(`${door.id}: ${rel} set read-only`);
+    }
     return dest;
 }
 

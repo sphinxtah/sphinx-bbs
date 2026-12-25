@@ -151,6 +151,7 @@ export function loadManifest(file) {
                 nodeMax: Number.isInteger(d.nodeMax) ? d.nodeMax : 0,
                 exclude: (d.exclude || []).map(s => s.toUpperCase()),
                 patchTp7: d.patchTp7 !== false,
+                readOnly: (d.readOnly || []).map(s => String(s).toUpperCase()),
                 setup: Array.isArray(d.setup) ? d.setup : [],
                 sessionFiles: d.sessionFiles || {},
                 run: Array.isArray(d.run) ? d.run : [d.run],
