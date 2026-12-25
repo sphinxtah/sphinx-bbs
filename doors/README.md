@@ -150,7 +150,7 @@ Ferrengi move, planets produce). Doors with a `maint` list get it from:
 docker compose run --rm doorkit --maint
 ```
 
-On tsh-bbs this runs from the `sphinx` user's crontab at 04:05:
+To run it every night at 04:05, add this to the `sphinx` user's crontab:
 
 ```
 5 4 * * * cd /opt/sphinx-bbs && docker compose run --rm doorkit --maint >> data/dos/maint.log 2>&1

@@ -7,7 +7,7 @@ Fight!, BarneySplat!, Dope Wars), **Private Mail** and **Message Areas**, and
 nothing else to wade through. It looks and feels like a 1990s
 Wildcat!-era board, but runs on modern, self-hosted software in Docker.
 
-**Version:** 0.1.0 (see [CHANGELOG.md](CHANGELOG.md))
+**Version:** 0.2.0 (see [CHANGELOG.md](CHANGELOG.md))
 
 ```
  Browser ──HTTPS/WSS──▶ nginx (TLS, 10.10.50.2) ──▶ portal :8080 ──ws──▶ ENiGMA½ ──▶ dosemu2 (LORD, …)

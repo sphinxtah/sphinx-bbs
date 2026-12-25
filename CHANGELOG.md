@@ -4,6 +4,11 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-24
+
+More to play, and a day that starts at midnight: four new doors, five LORD
+In-Game Modules, and doors that reset on local time.
+
 ### Added
 - **LORD In-Game Modules.** Barak's House 2.02, The Outlands Tavern 1.6,
   The Warrior's Graveyard 1.8, Felicity's Temple 2.1 and Dragon's Breath
@@ -18,7 +23,8 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
   PC screen (Dope Wars) in dosemu2's terminal mode, with the caller's
   terminal as screen and keyboard.
 - **Daily door maintenance.** `docker compose run --rm doorkit --maint` runs
-  each door's `maint` commands (Trade Wars' `EXTERN`); cron runs it nightly.
+  each door's `maint` commands (Trade Wars' `EXTERN`); schedule it nightly with
+  cron (see `doors/README.md`).
 - Doorkit `setup` steps can use a `marker` file instead of `creates`, and a
   door can opt out of the Runtime error 200 patch with `"patchTp7": false`
   (TW2002 checksums its own program files).
