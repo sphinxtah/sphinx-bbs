@@ -200,6 +200,11 @@
 			module: wfc
 
 			config: {
+                //  Without this the WFC's own default applies: 2FA plus a
+                //  "wfc" group, which this board does not use, so WFC did
+                //  nothing even for the SysOp. SC: over https only.
+                acs: SCID1GM[sysops]
+
                 art: {
                     main: wfc
                     help: wfchelp

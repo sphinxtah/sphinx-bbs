@@ -15,6 +15,8 @@
 4. **Doors**: ENiGMA½'s `abracadabra` module opens a per-session socket and
    starts `doorkit/dosdoor.mjs`, which runs the door in **dosemu2** with
    COM1 connected to that socket.
+   The menus use it through `enigma/mods/sphinx/sphinx_door.js`, which pauses
+   the door while the SysOp chats with the caller.
 
 Telnet (8888) is published only on the VM's loopback for the SysOp. SSH login
 and wss are off; the web gateway is the only public entrance.

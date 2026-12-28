@@ -10,6 +10,16 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 - Doorkit `"dropName": "alias"`: gives a door the caller's handle instead of
   the real name from the sign-up form. Global War shows that name to every
   player.
+- **SysOp chat inside doors.** `B` on the `WFC` dashboard now works on a caller
+  who is in a door: the door is paused, both sides chat on the split screen,
+  and the caller drops back into the same game session with its screen
+  redrawn. Stock ENiGMA½ let the door draw over the chat, played the caller's
+  chat lines into the game and started the door a second time afterwards.
+  The Doors menu uses the new `enigma/mods/sphinx/sphinx_door.js`.
+
+### Fixed
+- **`WFC` opens for the SysOp.** It had been left on ENiGMA½'s default access
+  rule (2FA and a `wfc` group, neither used here), so the command did nothing.
 
 ## [0.2.0] - 2026-12-24
 

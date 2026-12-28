@@ -233,7 +233,8 @@ function menuFor(doors) {
     for (const d of doors) {
         menus[`localDoor_${d.id}`] = {
             desc: `Playing ${d.name}`,
-            module: 'abracadabra',
+            //  abracadabra that the SysOp can break into (enigma/mods/sphinx)
+            module: '@userModule:sphinx/sphinx_door',
             config: {
                 name: d.id,
                 dropFileType: d.dropFile,
