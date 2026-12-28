@@ -16,10 +16,22 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
   redrawn. Stock ENiGMA½ let the door draw over the chat, played the caller's
   chat lines into the game and started the door a second time afterwards.
   The Doors menu uses the new `enigma/mods/sphinx/sphinx_door.js`.
+- **SysOp menu.** The SysOp's main menu shows the SysOp commands next to the
+  callers' ones. Callers still get the ordinary menu.
+- **Member management in the BBS.** `U` on the SysOp menu lists every member
+  (find, sort, add) and opens one to edit the profile, rename, set a new
+  password, suspend for 1 to 60 days, lock, disconnect or delete. A suspension
+  ends by itself; until then the login screen says when that is. Deleting also
+  unlinks the member's old messages, because ENiGMA½ gives a deleted newest
+  member's number to the next one who signs up. The SysOp's own account cannot
+  be suspended, locked or deleted from here.
 
 ### Fixed
 - **`WFC` opens for the SysOp.** It had been left on ENiGMA½'s default access
   rule (2FA and a `wfc` group, neither used here), so the command did nothing.
+- **A caller's command after a SysOp one is no longer lost.** Typing `W`, `L`,
+  `U`, `C` or `WFC` without being the SysOp left that text in front of the next
+  command.
 
 ## [0.2.0] - 2026-12-24
 

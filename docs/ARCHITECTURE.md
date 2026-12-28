@@ -43,6 +43,23 @@ on to the password field, and a wrong password back to the start with a
 message. Every other login failure (too many tries, locked, already online)
 takes the stock route.
 
+## Member management
+
+`U` on the SysOp menu opens `enigma/mods/sphinx/sphinx_members.js`, which draws
+its own screens; what the actions do is in `member_admin.js`. The menu's `acs`
+(`SCID1GM[sysops]`) lets in user #1 over https and nobody else.
+
+ENiGMA½ has no timed suspension. A suspended account has the stock status
+"disabled", which stops every kind of login, plus the property
+`sphinx_suspended_until`. `sphinx_login.js` checks that before each login:
+it shows the date, or lifts the suspension once it has passed.
+
+Deleting does what `oputil user rm` does and also removes the user number from
+the remaining messages. SQLite gives a deleted newest member's number to the
+next one, who would otherwise count as the author of those messages. Players in
+the doors are the doors' data and are not touched. LORD knows a player by real
+name.
+
 ## Why dosemu2 for doors (and not ENiGMA½'s built-in v86)
 
 ENiGMA½ 0.7 can run DOS doors in a built-in v86 emulator from a FreeDOS disk

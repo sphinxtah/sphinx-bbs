@@ -20,7 +20,7 @@ Wildcat!-era board, but runs on modern, self-hosted software in Docker.
 | [ENiGMA½](https://github.com/NuSkooler/enigma-bbs) v0.7.0 | The BBS engine (Node.js, BSD-2). Unlimited simultaneous callers, local accounts, menus/themes in HJSON. |
 | `portal/` | Our web front end: landing page, the [enig-term](https://github.com/NuSkooler/enig-term) browser terminal, a self-hosted [ALTCHA](https://altcha.org) proof-of-work gate, and the WebSocket gateway to ENiGMA½. |
 | `doorkit/` | Installs DOS doors from `doors/` and launches them per session in [dosemu2](https://github.com/dosemu2/dosemu2) as an unprivileged user, with COM1 bridged to the caller. |
-| `enigma/` | Board config (`config/`), Sphinx ANSI screens (`art/sphinx/`), the one-screen login and the doors' SysOp-chat pause (`mods/sphinx/`), the image Dockerfile, the SysOp tool. |
+| `enigma/` | Board config (`config/`), Sphinx ANSI screens (`art/sphinx/`), the one-screen login, member management and the doors' SysOp-chat pause (`mods/sphinx/`), the image Dockerfile, the SysOp tool. |
 | `tools/art/` | Generators for the ANSI screens: `make_art.py` writes them all, `make_login.py` the login screen. |
 
 ## Quick start (on the BBS VM)
@@ -60,13 +60,14 @@ Callers sign up by typing `NEW` as their user name on the login screen
 (`OFF` hangs up). After login they land on the main menu: `D` Doors, `E`
 Private Mail, `M` Message Areas, `G` Goodbye.
 
-SysOp-only main menu commands (not drawn on the screen; members of the
-`sysops` group only, anyone else just sees the menu redrawn):
+The SysOp gets a main menu that also shows these (`sysops` group only;
+anyone else just sees the ordinary menu redrawn):
 
 | Command | What |
 |---|---|
 | `WFC` | Waiting-for-caller dashboard: who is on and what they are doing. Press a node number, then `B` to break in for a chat (also works while they are in a door), `S` to send a message, `K` to kick; `?` for help. Web only (needs https), not the maintenance telnet port |
-| `W` / `L` / `U` | Who's online / last callers / user list |
+| `U` | Members: list, find, add, edit, new password, suspend 1-60 days, lock, disconnect, delete. Web only |
+| `W` / `L` | Who's online / last callers |
 | `C` | Your own account settings | The first account ever created is the SysOp, which is why
 `sysop.sh create` runs before the portal goes public.
 

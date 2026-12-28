@@ -18,11 +18,15 @@
 //  inactive, already online, banned name) go where the stock login sends
 //  them: the menus named in the menu's config, or a hang up.
 //
+//  A member the SysOp has suspended is told until when (member_admin.js); a
+//  suspension that has run out is lifted here, before the login.
+//
 //  Mounted read-only at /enigma-bbs/mods/sphinx; referenced from menus as
 //  @method:sphinx/sphinx_login.js:submit
 //
 
 const _ = require('lodash');
+const memberAdmin = require('./member_admin.js');
 
 //  core modules are required on use: ENiGMA requires every mod at startup,
 //  before its configuration is loaded
@@ -83,7 +87,24 @@ exports.submit = function submit(callingMenu, formData, extraArgs, cb) {
         return cb(null);
     }
 
-    userLogin(callingMenu.client, username, password, err => {
+    const tryAgain = text => {
+        status(text);
+        const passView = view(MciViewIds.password);
+        const userView = view(MciViewIds.username);
+        if (passView) {
+            passView.setText('');
+        }
+        if (userView) {
+            userView.setText('');
+        }
+        focus(MciViewIds.username);
+        return cb(null);
+    };
+
+    const logIn = () =>
+        userLogin(callingMenu.client, username, password, loginDone);
+
+    const loginDone = err => {
         if (!err) {
             return systemMethods.enterOrKick(callingMenu, cb);
         }
@@ -111,16 +132,27 @@ exports.submit = function submit(callingMenu, formData, extraArgs, cb) {
         }
 
         //  wrong handle or password: say so, clear both, start over
-        status(conf.badLoginText || '|12Unknown handle or wrong password. Try again.');
-        const passView = view(MciViewIds.password);
-        const userView = view(MciViewIds.username);
-        if (passView) {
-            passView.setText('');
-        }
-        if (userView) {
-            userView.setText('');
-        }
-        focus(MciViewIds.username);
-        return cb(null);
-    });
+        return tryAgain(
+            conf.badLoginText || '|12Unknown handle or wrong password. Try again.'
+        );
+    };
+
+    memberAdmin
+        .checkSuspension(username)
+        .catch(err => {
+            //  the login itself still refuses a suspended account
+            callingMenu.client.log.warn({ error: err.message }, 'Suspension check failed');
+            return null;
+        })
+        //  setImmediate: an error in the login is not this promise's to swallow
+        .then(until =>
+            setImmediate(() => {
+                if (callingMenu.client.clientEnded) {
+                    return cb(null);
+                }
+                return until
+                    ? tryAgain(`|12Suspended until ${memberAdmin.formatUntil(until)}.`)
+                    : logIn();
+            })
+        );
 };

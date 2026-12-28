@@ -102,12 +102,21 @@
         //
         //  The Sphinx main menu. Callers get three things: Doors, Private
         //  Mail and Message Areas (plus G to log off). The SysOp commands
-        //  further down are not on the screen and only work for members of
-        //  the "sysops" group; for anyone else they just redraw this menu.
+        //  further down are only on the SysOp's own version of the screen.
+        //  For anyone else they just redraw this menu.
         //
         mainMenu: {
             desc: Main Menu
-            art: /enigma-bbs/sphinx-art/MMENU.ANS
+            //  The SysOp gets the same menu with the SysOp commands on it
+            art: [
+                {
+                    acs: SCID1GM[sysops]
+                    art: /enigma-bbs/sphinx-art/SMENU.ANS
+                }
+                {
+                    art: /enigma-bbs/sphinx-art/MMENU.ANS
+                }
+            ]
             prompt: sphinxCommand
             config: {
                 font: cp437
@@ -140,7 +149,7 @@
                             action: @menu:mainMenuWaitingForCaller
                         }
                         {
-                            action: @menu:mainMenu
+                            action: @method:sphinx/sphinx_menu.js:redraw
                         }
                     ]
                 }
@@ -152,7 +161,7 @@
                             action: @menu:mainMenuWhosOnline
                         }
                         {
-                            action: @menu:mainMenu
+                            action: @method:sphinx/sphinx_menu.js:redraw
                         }
                     ]
                 }
@@ -164,7 +173,7 @@
                             action: @menu:mainMenuLastCallers
                         }
                         {
-                            action: @menu:mainMenu
+                            action: @method:sphinx/sphinx_menu.js:redraw
                         }
                     ]
                 }
@@ -172,11 +181,11 @@
                     value: { command: "U" }
                     action: [
                         {
-                            acs: GM[sysops]
-                            action: @menu:mainMenuUserList
+                            acs: SCID1GM[sysops]
+                            action: @menu:sysopMembers
                         }
                         {
-                            action: @menu:mainMenu
+                            action: @method:sphinx/sphinx_menu.js:redraw
                         }
                     ]
                 }
@@ -188,7 +197,7 @@
                             action: @menu:mainMenuUserConfig
                         }
                         {
-                            action: @menu:mainMenu
+                            action: @method:sphinx/sphinx_menu.js:redraw
                         }
                     ]
                 }
@@ -713,20 +722,13 @@
             }
         }
 
-        mainMenuUserList: {
-            desc: User Listing
-            module: user_list
-            art: USERLST
-            form: {
-                0: {
-                    mci: {
-                        VM1: {
-                            focus: true
-                            submit: true
-                        }
-                    }
-                    actionKeys: @reference:common.quitToPrev
-                }
+        //  Member list and user management. The module draws its own screens
+        //  (enigma/mods/sphinx/sphinx_members.js). SC: over https only.
+        sysopMembers: {
+            desc: Members
+            module: @userModule:sphinx/sphinx_members
+            config: {
+                acs: SCID1GM[sysops]
             }
         }
 

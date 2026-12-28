@@ -242,8 +242,8 @@ def hotkey_line(s, x, y, key, label, key_w=5):
 
 
 def main_menu():
-    """Callers get Doors, Private Mail and Message Areas. SysOp commands are
-    deliberately not drawn here (see sphinx-main.hjson)."""
+    """Callers get Doors, Private Mail and Message Areas. The SysOp commands are
+    only on sysop_menu() (see sphinx-main.hjson)."""
     s = Screen(80, 21)
     title_bar(s, 0, "THE SPHINX BBS", "MAIN MENU")
     s.box(12, 3, 56, 11, CYAN, BLACK, True, "THE SPHINX AWAITS", YELLOW)
@@ -263,6 +263,34 @@ def main_menu():
               ("\"What walks on four legs, then two, then three?\"", YELLOW, BLACK)]
     for y, parts in ((15, hint), (17, riddle)):
         s.rich((80 - sum(len(t) for t, _, _ in parts)) // 2, y, parts)
+    s.center(19, "─" * 78, DGRAY)
+    return s
+
+
+def sysop_menu():
+    """The main menu as the SysOp sees it: the callers' commands and the SysOp's."""
+    s = Screen(80, 21)
+    title_bar(s, 0, "THE SPHINX BBS", "SYSOP MENU")
+    s.box(2, 2, 28, 13, CYAN, BLACK, True, "THE SPHINX AWAITS", YELLOW)
+    for i, (k, label) in enumerate([("D", "Doors & Games"), ("E", "Private Mail"),
+                                    ("M", "Message Areas"), ("G", "Goodbye")]):
+        hotkey_line(s, 6, 4 + i * 2, k, "", key_w=3)
+        s.put(11, 4 + i * 2, label, WHITE, BLACK)
+    s.box(32, 2, 46, 13, MAGENTA, BLACK, True, "SYSOP ONLY", YELLOW)
+    rows = [
+        ("U", "Members", "Manage accounts"),
+        ("WFC", "Dashboard", "Chat, kick, nodes"),
+        ("W", "Who's Online", "Every node"),
+        ("L", "Last Callers", "Recent logins"),
+        ("C", "Your Settings", "This account"),
+    ]
+    for i, (k, label, desc) in enumerate(rows):
+        y = 4 + i * 2
+        hotkey_line(s, 35, y, k, "", key_w=5)
+        s.put(42, y, label, WHITE, BLACK)
+        s.put(57, y, desc, LGRAY, BLACK)
+    hint = [("Type a command and press ", DGRAY, BLACK), ("ENTER", WHITE, BLACK), (" to run it.", DGRAY, BLACK)]
+    s.rich((80 - sum(len(t) for t, _, _ in hint)) // 2, 17, hint)
     s.center(19, "─" * 78, DGRAY)
     return s
 
@@ -304,6 +332,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     save(connect_screen(), os.path.join(out, "CONNECT.ANS"))
     save(main_menu(), os.path.join(out, "MMENU.ANS"))
+    save(sysop_menu(), os.path.join(out, "SMENU.ANS"))
     save(goodbye_screen(), os.path.join(out, "GOODBYE.ANS"))
     save(no_doors_screen(), os.path.join(out, "NODOORS.ANS"))
     import make_login
