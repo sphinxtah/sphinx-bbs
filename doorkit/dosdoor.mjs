@@ -30,6 +30,7 @@ import {
     chownR,
     crlf,
     doorDriveBatch,
+    doorSysWithAlias,
     doorTimeZone,
     doorUserIds,
     dosemuArgv,
@@ -118,7 +119,10 @@ async function main() {
     };
 
     //  drop file -> G:\NODES\NODE<n>\DOOR.SYS (etc.)
-    fs.writeFileSync(path.join(nodeDir, vars.dropFile), dropData);
+    fs.writeFileSync(
+        path.join(nodeDir, vars.dropFile),
+        door.dropName === 'alias' ? doorSysWithAlias(dropData) : dropData
+    );
 
     //  per-session files, paths relative to the door directory
     for (const [rel, lines] of Object.entries(door.sessionFiles)) {

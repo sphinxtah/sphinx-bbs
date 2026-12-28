@@ -22,6 +22,18 @@ export function fill(template, vars) {
     return String(template).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 }
 
+//  DOOR.SYS with the caller's handle (line 36) also in line 10, "User Full
+//  Name", which ENiGMA fills with the real name from the sign-up form. For
+//  doors that take the player's name from line 10 and show it to everyone.
+//  Works on bytes, so CP437 text in the other lines is untouched.
+export function doorSysWithAlias(data) {
+    const lines = data.toString('latin1').split('\r\n');
+    const alias = (lines[35] || '').trim();
+    if (!alias) throw new Error('DOOR.SYS has no alias in line 36; not passing the real name to the door');
+    lines[9] = alias;
+    return Buffer.from(lines.join('\r\n'), 'latin1');
+}
+
 //  The door user's numeric ids (the container creates the user at build time).
 export function doorUserIds() {
     const uid = Number(execFileSync('id', ['-u', DOOR_USER]).toString().trim());
@@ -151,6 +163,11 @@ export function loadManifest(file) {
             if (!['DOOR', 'DORINFO', 'DOOR32'].includes(dropFile)) {
                 throw new Error(`${where}: dropFile must be DOOR, DORINFO or DOOR32`);
             }
+            const dropName = d.dropName === undefined ? 'real' : d.dropName;
+            if (!['real', 'alias'].includes(dropName)) throw new Error(`${where}: dropName must be real or alias`);
+            if (dropName === 'alias' && dropFile !== 'DOOR') {
+                throw new Error(`${where}: dropName "alias" needs dropFile DOOR`);
+            }
             return {
                 id: d.id,
                 command,
@@ -159,6 +176,7 @@ export function loadManifest(file) {
                 source: d.source,
                 dosDir,
                 dropFile,
+                dropName,
                 nodeMax: Number.isInteger(d.nodeMax) ? d.nodeMax : 0,
                 exclude: (d.exclude || []).map(s => s.toUpperCase()),
                 patchTp7: d.patchTp7 !== false,

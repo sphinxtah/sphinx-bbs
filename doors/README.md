@@ -12,7 +12,8 @@ doors/
 ├── Food Fight!/                FOODFITE.EXE, FOODFITE.CFG, ITEM.DAT …
 ├── Barney Splat/               BS.EXE, BSBETA.KEY, *.TXT …
 ├── Trade Wars 2002/            TW2002 3.09, *unpacked* (see below)
-└── dopewars/                   DOPEDOOR.EXE
+├── dopewars/                   DOPEDOOR.EXE
+└── Global War/                 GWARV27.EXE, *unpacked* (see below)
 ```
 
 **Trade Wars 2002** ships as three self-extracting archives plus
@@ -25,6 +26,16 @@ unzip -n TWPGM.EXE                       # TW2002.EXE, TEDIT, BIGBANG, EXTERN, �
 mkdir -p ANSI && (cd ANSI && unzip -n ../TWSUPP.EXE)
 mkdir -p GOLD && (cd GOLD && unzip -n ../TWGOLD.EXE)
 ```
+
+**Global War** 2.7 comes from its publisher, John Dailey Software
+(<https://www.johndaileysoftware.com/products/bbsdoors/globalwar/>), as the
+self-extracting ARJ archive `GWARV27.EXE`, SHA-256
+`caaebac5d239d2b6aaac5683b2dc8cfc52f4947beffe60b93781cd0780e72b3a`. Unpack it
+into the folder, then set line 1 of `WAR.CFG` to `Unregistered`, line 2 to the
+board's name and line 9 to `F` (FOSSIL). 64-bit builds of `arj` wrongly report
+"Damaged ARJ-SECURED archive" and refuse to unpack; a 32-bit build verifies it
+("Valid ARJ-SECURITY envelope signature: John Dailey R#2890"). With the
+SHA-256 checked, `arj x -he GWARV27.EXE` skips the faulty test.
 
 File names inside a door folder must be DOS 8.3 (the installer checks).
 
@@ -55,6 +66,7 @@ re-reads a changed include but keeps the menus it already had.
 | `source` | folder name under `doors/` |
 | `dosDir` | 8.3 directory name in DOS (`G:\` is the door directory) |
 | `dropFile` | `DOOR` (DOOR.SYS), `DORINFO` or `DOOR32` |
+| `dropName` | whose name goes in `DOOR.SYS` line 10 ("User Full Name"): `real` (default), the real name from the sign-up form, or `alias`, the caller's handle. Use `alias` for doors that show that name to other players (Global War) |
 | `nodeMax` | simultaneous players, `0` = unlimited |
 | `exclude` | files not to install (archives, sample configs) |
 | `setup` | `[{ "run": "PROG.EXE", "keys": [...], "creates": "FILE" }]`: run once with keystrokes if `creates` is missing. `"marker": "NAME.OK"` instead of `creates` for programs that only change existing files: the doorkit writes the marker after the run. `keyDelayMs` (default 2500) and `startDelayMs` (5000) pace the keys |
@@ -82,6 +94,15 @@ which is how multi-node doors such as LORD see each other.
 | BarneySplat! | one at a time | keeps scores and play counts in shared files without locking |
 | Trade Wars 2002 | one at a time | the unregistered copy supports a single node; every session uses TW node 1 with `DOOR.SYS` copied to `G:\` |
 | Dope Wars | any number | `io: console`; each game is separate, nothing is saved |
+| Global War | any number | 3-6 players per game, one turn a day; a game in use on one node is locked on the others (`WARxx.LOK`) |
+
+Global War takes a player's name from `DOOR.SYS` line 10 and shows it to
+everyone in the game, so its entry has `"dropName": "alias"`. Its licence
+forbids altering the program, hence `"patchTp7": false`; it does not need the
+patch. A caller who drops mid-turn can resume it (`WARxx.REC`). If a crash
+ever leaves a game "in use by another node" with nobody in the door, delete
+`data/dos/doors/GWAR/war*.lok`. Renaming a user on the board does not rename
+them inside their games.
 
 ## LORD In-Game Modules (IGMs)
 
@@ -135,6 +156,10 @@ registration codes. Running a door publicly is subject to its own licence.
 * Trade Wars 2002 3.09: `TEDIT`. Unregistered: one node, no other ship
   types, no Citadels, no Photon Missiles, no editing in TEDIT, and it calls
   itself a "30-day evaluation copy".
+* Global War 2.7: registration number in line 1 and the registered name in
+  line 2 of `WAR.CFG`. The licence allows a 60-day trial, then register or
+  remove it. Unregistered: 9 games at once, 1 game per player, finished games
+  deleted after 3 days, sequential play only.
 * BarneySplat!: `BSBETA.KEY` (the shipped key says "Unregistered").
 
 ## Maintenance

@@ -228,6 +228,27 @@
                 "DOPEDOOR"
             ],
             "graceSeconds": 5
+        },
+        {
+            "id": "gwar",
+            "command": "GW",
+            "name": "Global War",
+            "desc": "3-6 player world conquest",
+            "source": "Global War",
+            "dosDir": "GWAR",
+            "dropFile": "DOOR",
+            "dropName": "alias",
+            "nodeMax": 0,
+            "patchTp7": false,
+            "exclude": [
+                "GWARV27.EXE",
+                "WAR.BAT",
+                "LOCAL.BAT"
+            ],
+            "run": [
+                "WAR /D {nodeDirDos}\\DOOR.SYS"
+            ],
+            "graceSeconds": 20
         }
     ]
 }

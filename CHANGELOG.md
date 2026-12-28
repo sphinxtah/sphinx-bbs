@@ -4,6 +4,13 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Added
+- **Global War 2.7** (`GW`): 3-6 player world conquest, multi-node, one turn a
+  day (see `doors/README.md`).
+- Doorkit `"dropName": "alias"`: gives a door the caller's handle instead of
+  the real name from the sign-up form. Global War shows that name to every
+  player.
+
 ## [0.2.0] - 2026-12-24
 
 More to play, and a day that starts at midnight: four new doors, five LORD
