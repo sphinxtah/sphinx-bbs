@@ -4,6 +4,11 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+Running the board from inside the board: a SysOp menu, full member management
+and chat that reaches callers in their games. Plus one new door, Global War.
+
 ### Added
 - **Global War 2.7** (`GW`): 3-6 player world conquest, multi-node, one turn a
   day (see `doors/README.md`).
