@@ -4,6 +4,11 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+### Fixed
+- The doorkit skips installed LORD during normal installs and `--update`
+  so old program files cannot replace the registered game. Run `--check`
+  to see its protection status. See [Upgrading LORD](doors/README.md#upgrading-lord).
+
 ## [0.3.0] - 2026-12-28
 
 Running the board from inside the board: a SysOp menu, full member management

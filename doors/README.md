@@ -41,10 +41,14 @@ File names inside a door folder must be DOS 8.3 (the installer checks).
 
 ## Install / update
 
+**Installed LORD is protected.** Both commands that install doors skip a
+nonempty `data/dos/doors/LORD/` directory, including its add-ons. Other
+doors still update and LORD stays on the menu. [See the upgrade steps](#upgrading-lord).
+
 ```bash
 docker compose run --rm doorkit             # install doors not yet installed
-docker compose run --rm doorkit --update    # also refresh program files (never game data)
-docker compose run --rm doorkit --check     # validate doors.json only
+docker compose run --rm doorkit --update    # refresh other programs, skip installed LORD
+docker compose run --rm doorkit --check     # report sources and protected doors
 ```
 
 The installer copies each door to `data/dos/doors/<dosDir>` and patches
@@ -55,6 +59,26 @@ themselves, like TW2002). It runs one-time `setup` steps (LORDCFG creates
 node) and writes the Doors menu. Then restart ENiGMA½ to load it
 (`docker compose restart enigma`; callers online are dropped): ENiGMA½
 re-reads a changed include but keeps the menus it already had.
+
+## Upgrading LORD
+
+LORD 4.08 Beta stores registration in `LORD.EXE` as well as `lord.dat`.
+Copying 4.00 programs over that installation can break registration
+and leave a mix of incompatible files. Keep registered files private.
+
+The installer reports `PROTECTED` for a nonempty destination with door ID
+`lord` or DOS directory `LORD`, even with an older manifest. It skips source
+copies, TP7 patches, permission changes and setup for that directory.
+An empty or missing directory allows a first install. For a partial install,
+inspect the directory and restore a matching backup before trying again.
+LORD II is separate.
+
+For an intentional upgrade, wait for LORD to be idle and back up the entire
+installed directory, including the players, nodes and add-ons. Upgrade a
+private copy using the publisher's instructions. Verify the title shows
+**REGISTERED!**, returning characters can enter, and the add-ons work.
+Deploy the tested changes while LORD is idle using the latest player data.
+Keep the previous directory for rollback. There is no force flag.
 
 ## doors.json
 

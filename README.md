@@ -53,6 +53,9 @@ why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Doors: [doors/README.md](door
 | Close the board for maintenance | `PORTAL_MODE=closed` in `.env`, `docker compose up -d portal` |
 | Backup | `./scripts/backup.sh` |
 
+**LORD upgrades are manual.** The doorkit skips an installed LORD even with
+`--update` to preserve its registration. [Check protection and upgrade LORD](doors/README.md#upgrading-lord).
+
 Menus and config in `enigma/config/` hot-reload: save the file and ENiGMA½
 picks it up. If a change does not show, `docker compose restart enigma`.
 

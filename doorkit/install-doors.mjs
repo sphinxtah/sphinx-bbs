@@ -3,7 +3,7 @@
 //  install-doors.mjs — install the DOS doors listed in doors/doors.json
 //
 //      docker compose run --rm doorkit                # install new doors
-//      docker compose run --rm doorkit --update       # also refresh program files
+//      docker compose run --rm doorkit --update       # refresh programs except installed LORD
 //      docker compose run --rm doorkit --check        # validate only
 //      docker compose run --rm doorkit --maint        # daily door maintenance
 //
@@ -68,6 +68,17 @@ function walk(dir, base = dir) {
         else if (e.isFile()) out.push(path.relative(base, p));
     }
     return out;
+}
+
+// LORD registration is stored in the executable as well as its data. Check
+// the destination even with an older manifest, before copying or patching
+// anything. Treat partial installs as protected too.
+function skipInstalledLord(door) {
+    if (door.id !== 'lord' && door.dosDir !== 'LORD') return false;
+    const dest = path.join(DOORS_DIR, door.dosDir);
+    if (!fs.existsSync(dest) || fs.readdirSync(dest).length === 0) return false;
+    log(`${door.id}: PROTECTED data/dos/doors/${door.dosDir} — skipping files, patches and setup even with --update. See doors/README.md`);
+    return true;
 }
 
 function installFiles(door, ids) {
@@ -266,6 +277,7 @@ async function main() {
     log(`${m.doors.length} door(s) in ${OPTS.manifest}`);
     if (OPTS.check) {
         for (const d of m.doors) {
+            if (skipInstalledLord(d)) continue;
             const src = path.join(OPTS.srcDir, d.source);
             log(`${d.id}: [${d.command}] ${d.name} <- doors/${d.source} ${fs.existsSync(src) ? 'OK' : 'MISSING'}`);
         }
@@ -283,6 +295,7 @@ async function main() {
     fs.mkdirSync(DOORS_DIR, { recursive: true });
     fs.mkdirSync(HOMES_DIR, { recursive: true });
     for (const door of m.doors) {
+        if (skipInstalledLord(door)) continue;
         const dest = installFiles(door, ids);
         for (const step of door.setup) {
             await runSetup(door, step, dest, ids);
