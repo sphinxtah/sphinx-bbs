@@ -80,6 +80,36 @@ private copy using the publisher's instructions. Verify the title shows
 Deploy the tested changes while LORD is idle using the latest player data.
 Keep the previous directory for rollback. There is no force flag.
 
+## LORD disconnects
+
+When ENiGMA signals a hang-up or its local socket closes, the launcher
+closes that caller's COM1 connection. LORD gets its usual chance to save
+and sign the player out. The launcher waits `graceSeconds` (20 seconds by
+default), then sends TERM to that DOS process group. A group still running
+five seconds later gets KILL. A quiet connection or SysOp chat alone
+doesn't start this timer.
+
+**If DOS had to be stopped**, the launcher waits for the group to exit.
+For the standard LORD 4.08 layout it can then clear one byte, `on_now` in
+`player.dat`. This requires a unique match to the name in DOOR.SYS line 10,
+an existing character offline at launch and online at hang-up, an unchanged
+player record, and the same node ownership. A competing login, an uncertain
+match, or an unexpected file layout skips the repair. This cannot recover
+unsaved progress or clear sessions left by a VM crash.
+
+Check `data/dos/home/node<N>/dosdoor.log` for the hang-up, exit and any
+`LORD cleared stale on_now` or `LORD recovery skipped` entry. If a player
+still appears online, check for running LORD sessions before investigating
+the files. Avoid resetting the roster while anyone is playing.
+
+The launcher is mounted from the checkout. Changes apply to the next game
+without a restart or door installation. Run the tests against temporary
+data from the project directory.
+
+```bash
+docker compose exec -T enigma node --test /sphinx/doorkit/lord-session.test.mjs
+```
+
 ## doors.json
 
 | Key | Meaning |

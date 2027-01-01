@@ -20,6 +20,9 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+import { connectLord, trackLord } from './lord-session.mjs';
 
 import {
     DOORS_DIR,
@@ -74,28 +77,38 @@ fs.mkdirSync(home, { recursive: true });
 //  One DOS session per node at a time. A previous session on this node
 //  number may still be inside its hang-up grace period: wait for it.
 const pidFile = path.join(home, 'session.pid');
+function groupAlive(pid) {
+    try {
+        process.kill(-pid, 0);
+        return true;
+    } catch (e) {
+        return e.code !== 'ESRCH';
+    }
+}
+
 async function waitForPrevious() {
     const deadline = Date.now() + (door.graceSeconds + 10) * 1000;
+    let exited;
     while (fs.existsSync(pidFile)) {
-        const pid = Number(fs.readFileSync(pidFile, 'utf8'));
-        let alive = false;
+        let pid;
         try {
-            process.kill(pid, 0);
-            alive = true;
-        } catch {
-            /* gone */
+            pid = Number(fs.readFileSync(pidFile, 'utf8'));
+        } catch (e) {
+            if (e.code === 'ENOENT') break;
+            throw e;
         }
-        if (!alive) break;
+        if (!Number.isSafeInteger(pid) || pid <= 1) fail('invalid session.pid');
+        if (!groupAlive(pid)) {
+            // Give the previous launcher time to finish cleanup before
+            // reusing this node. A leftover marker alone can't block it.
+            if (exited === pid) break;
+            exited = pid;
+        }
         if (Date.now() > deadline) {
-            logLine(`previous session ${pid} did not finish; stopping it`);
-            try {
-                process.kill(-pid, 'SIGKILL');
-            } catch {
-                /* gone */
-            }
-            break;
+            // Only the launcher that started a group may terminate it.
+            fail(`previous session ${pid} is still running on node ${node}`);
         }
-        await new Promise(r => setTimeout(r, 500));
+        await delay(500);
     }
 }
 
@@ -119,10 +132,8 @@ async function main() {
     };
 
     //  drop file -> G:\NODES\NODE<n>\DOOR.SYS (etc.)
-    fs.writeFileSync(
-        path.join(nodeDir, vars.dropFile),
-        door.dropName === 'alias' ? doorSysWithAlias(dropData) : dropData
-    );
+    const drop = door.dropName === 'alias' ? doorSysWithAlias(dropData) : dropData;
+    fs.writeFileSync(path.join(nodeDir, vars.dropFile), drop);
 
     //  per-session files, paths relative to the door directory
     for (const [rel, lines] of Object.entries(door.sessionFiles)) {
@@ -142,10 +153,15 @@ async function main() {
     ].join('\n');
     fs.writeFileSync(path.join(nodeDir, 'RUN.BAT'), crlf(runBat + '\n'));
 
+    let hungUp = false;
+    let forced = false;
+    let killTimer;
+    let deadline;
+    const link = door.id === 'lord' && !consoleIo ? await connectLord(port, onHangup) : null;
     const rcFile = path.join(home, 'dosemurc');
     fs.writeFileSync(
         rcFile,
-        consoleIo ? dosemurc({ console: true }) : dosemurc({ comExec: `socat - TCP:127.0.0.1:${port}` })
+        consoleIo ? dosemurc({ console: true }) : dosemurc({ comExec: `socat - TCP:127.0.0.1:${link?.port ?? port}` })
     );
     chownR(nodeDir, ids);
     chownR(home, ids);
@@ -165,39 +181,59 @@ async function main() {
         fs.writeFileSync(wrapper, consoleWrapper(argv, path.join(home, 'dosemu.out')), { mode: 0o755 });
         argv = ['socat', `TCP:127.0.0.1:${port}`, `EXEC:${wrapper},pty,setsid,ctty,rawer`];
     }
+    const player = link && vars.dropFile === 'DOOR.SYS' && door.dosDir === 'LORD'
+        ? trackLord({ programDir, homesDir: HOMES_DIR, node, drop, uid: ids.uid, log: logLine })
+        : null;
+    for (const sig of ['SIGHUP', 'SIGTERM', 'SIGINT']) process.on(sig, () => onHangup(sig));
     //  detached: its own session and process group, so the pty hang-up that
     //  ENiGMA's disconnect causes does not kill DOS before the door saves
     const child = spawn(argv[0], argv.slice(1), { detached: true, stdio: ['ignore', log, log] });
+    child.on('error', err => fail(`cannot start DOS: ${err.message}`));
+    if (!child.pid) return;
     fs.writeFileSync(pidFile, String(child.pid));
     const zone = doorTimeZone();
     if (!zone.ok) logLine(`WARNING time zone "${zone.wanted}" not usable; doors run on UTC and change day at the wrong hour`);
     logLine(`start door=${door.id} pid=${child.pid} port=${port} tz=${zone.tz}`);
 
-    let hungUp = false;
-    let killTimer = null;
-    const onHangup = sig => {
+    function onHangup(sig) {
         if (hungUp) return;
         hungUp = true;
+        player?.capture(child.pid);
+        link?.close();
         logLine(`${sig}: caller gone; ${door.graceSeconds}s grace for ${door.id} to save`);
+        deadline = Date.now() + door.graceSeconds * 1000 + 7000;
         killTimer = setTimeout(() => {
             logLine(`grace over; stopping pid ${child.pid}`);
             try {
                 process.kill(-child.pid, 'SIGTERM');
+                forced = true;
             } catch {
                 /* gone */
             }
-            setTimeout(() => {
+            killTimer = setTimeout(() => {
                 try {
+                    logLine(`still running; killing pid ${child.pid}`);
                     process.kill(-child.pid, 'SIGKILL');
+                    forced = true;
                 } catch {
                     /* gone */
                 }
-            }, 5000).unref();
+            }, 5000);
         }, door.graceSeconds * 1000);
-    };
-    for (const sig of ['SIGHUP', 'SIGTERM', 'SIGINT']) process.on(sig, () => onHangup(sig));
+    }
 
-    child.on('exit', (code, signal) => {
+    child.on('exit', async (code, signal) => {
+        link?.close();
+        // The dosemu shell wrapper can exit before the actual emulator.
+        // Keep the escalation timer and node marker until the group exits.
+        if (hungUp && link) {
+            while (groupAlive(child.pid) && Date.now() < deadline) await delay(50);
+            if (groupAlive(child.pid)) {
+                logLine('LORD group still running; retaining node marker and skipping recovery');
+                process.exit(1);
+            }
+            if (forced) player?.recover(child.pid);
+        }
         clearTimeout(killTimer);
         try {
             if (Number(fs.readFileSync(pidFile, 'utf8')) === child.pid) fs.unlinkSync(pidFile);

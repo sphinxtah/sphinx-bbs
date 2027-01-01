@@ -5,6 +5,9 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 ## [Unreleased]
 
 ### Fixed
+- [LORD disconnects](doors/README.md#lord-disconnects) now drop the caller's
+  carrier even if the BBS keeps its socket open. After a forced stop, the
+  launcher can clear a verified stale online flag for just that player.
 - The doorkit skips installed LORD during normal installs and `--update`
   so old program files cannot replace the registered game. Run `--check`
   to see its protection status. See [Upgrading LORD](doors/README.md#upgrading-lord).
