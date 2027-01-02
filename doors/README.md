@@ -80,6 +80,49 @@ private copy using the publisher's instructions. Verify the title shows
 Deploy the tested changes while LORD is idle using the latest player data.
 Keep the previous directory for rollback. There is no force flag.
 
+## LORD account links
+
+LORD finds a character by the name on line 10 of DOOR.SYS. ENiGMA normally
+puts the caller's current real name there, falling back to the handle. If a
+returning player sees the new-character prompt, leave it without signing up.
+The character may still be intact under the previous name.
+
+To keep logins stable, the launcher can read a private file at
+`data/dos/lord-accounts.json`. Without it the original behavior continues.
+The file applies only to LORD. Keep it out of Git and the DOS game directory.
+Back it up with the BBS database and door saves.
+
+1. With LORD idle, back up the installed game. For every existing character,
+   verify the original BBS login in the player's `real_names` field against
+   historical DOOR.SYS files or a known backup. Check the user number on
+   line 26 and handle on line 36. A matching character nickname alone is
+   insufficient.
+2. For each verified character, record the ENiGMA user number, the exact
+   `account_created` property from the user database and the original line
+   10 login. Use one or two printable ASCII words, up to 32 characters total.
+   Resolve any ambiguous owners or duplicate names before enabling links.
+3. Test on a private copy first. Install the JSON file with access limited
+   to the launcher and administrators. Keep all mapped logins unique.
+   On a fresh board with **no existing characters**, use an empty `links` array.
+
+This example uses fictional values.
+
+```json
+{
+    "version": 1,
+    "links": [
+        { "id": 7, "created": "2026-03-01T17:01:02.123-07:00", "login": "Early Name" }
+    ]
+}
+```
+
+Members without a legacy link receive a stable DOS login derived from their
+account number and creation time. They still choose their character names
+in the game. The launcher refuses a mismatched handle, a reused linked
+account number, or an invalid link file. If an account has been replaced,
+check ownership before changing any links. Restore a missing file from
+backup before allowing callers back in. No game installation is needed.
+
 ## LORD disconnects
 
 When ENiGMA signals a hang-up or its local socket closes, the launcher
@@ -94,7 +137,8 @@ For the standard LORD 4.08 layout it can then clear one byte, `on_now` in
 `player.dat`. This requires a unique match to the name in DOOR.SYS line 10,
 an existing character offline at launch and online at hang-up, an unchanged
 player record, and the same node ownership. A competing login, an uncertain
-match, or an unexpected file layout skips the repair. This cannot recover
+match, or an unexpected file layout skips the repair. One extra blank
+`playext2.dat` slot after a cancelled signup is harmless. This cannot recover
 unsaved progress or clear sessions left by a VM crash.
 
 Check `data/dos/home/node<N>/dosdoor.log` for the hang-up, exit and any
@@ -107,7 +151,7 @@ without a restart or door installation. Run the tests against temporary
 data from the project directory.
 
 ```bash
-docker compose exec -T enigma node --test /sphinx/doorkit/lord-session.test.mjs
+docker compose exec -T enigma node --test /sphinx/doorkit/lord-accounts.test.mjs /sphinx/doorkit/lord-session.test.mjs
 ```
 
 ## doors.json

@@ -4,7 +4,17 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-01
+
+### Added
+- [Private LORD account links](doors/README.md#lord-account-links) preserve a
+  character's original login through changes to the member's profile or
+  handle. The launcher verifies the account number and creation date before
+  using a saved link. Existing boards can opt in after matching their roster.
+
 ### Fixed
+- A cancelled character signup can leave one blank extension record.
+  Disconnect recovery accepts that empty slot and leaves it intact.
 - [LORD disconnects](doors/README.md#lord-disconnects) now drop the caller's
   carrier even if the BBS keeps its socket open. After a forced stop, the
   launcher can clear a verified stale online flag for just that player.

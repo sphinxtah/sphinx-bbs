@@ -57,8 +57,12 @@ it shows the date, or lifts the suspension once it has passed.
 Deleting does what `oputil user rm` does and also removes the user number from
 the remaining messages. SQLite gives a deleted newest member's number to the
 next one, who would otherwise count as the author of those messages. Players in
-the doors are the doors' data and are not touched. LORD knows a player by real
-name.
+the doors are the doors' data and are not touched. The optional
+[LORD account file](../doors/README.md#lord-account-links) pairs a member
+number with its original creation timestamp to guard against reuse. The
+launcher checks the caller's handle and reads the timestamp from ENiGMA's
+user database in read-only mode. Only the LORD copy of DOOR.SYS line 10
+changes. The same login is used when checking for a stale online flag.
 
 ## Why dosemu2 for doors (and not ENiGMA½'s built-in v86)
 

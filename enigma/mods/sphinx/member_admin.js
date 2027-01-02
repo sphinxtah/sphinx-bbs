@@ -280,8 +280,7 @@ const FIELDS = {
     realName: {
         prop: 'RealName',
         max: 32,
-        //  LORD and others key a player on it: two members with one real name
-        //  would be the same player
+        //  Some doors use real names as player IDs. Keep them unique.
         check: async (value, member) => {
             if (!value) {
                 throw new MemberError("The real name can't be empty.");

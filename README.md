@@ -7,7 +7,7 @@ Fight!, BarneySplat!, Dope Wars), **Private Mail** and **Message Areas**, and
 nothing else to wade through. It looks and feels like a 1990s
 Wildcat!-era board, but runs on modern, self-hosted software in Docker.
 
-**Version:** 0.3.0 (see [CHANGELOG.md](CHANGELOG.md))
+**Version:** 0.3.1 (see [CHANGELOG.md](CHANGELOG.md))
 
 ```
  Browser ──HTTPS/WSS──▶ nginx (TLS, 10.10.50.2) ──▶ portal :8080 ──ws──▶ ENiGMA½ ──▶ dosemu2 (LORD, …)
@@ -55,6 +55,10 @@ why: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Doors: [doors/README.md](door
 
 **LORD upgrades are manual.** The doorkit skips an installed LORD even with
 `--update` to preserve its registration. [Check protection and upgrade LORD](doors/README.md#upgrading-lord).
+
+**LORD account links.** A private [account file](doors/README.md#lord-account-links)
+keeps returning players connected to their characters after profile changes.
+Match existing characters before enabling it on an established board.
 
 Menus and config in `enigma/config/` hot-reload: save the file and ENiGMA½
 picks it up. If a change does not show, `docker compose restart enigma`.

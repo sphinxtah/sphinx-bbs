@@ -2,6 +2,7 @@
 .env
 data/
 backups/
+lord-accounts.json
 
 # door game files are third-party software: only the manifest is tracked
 doors/*

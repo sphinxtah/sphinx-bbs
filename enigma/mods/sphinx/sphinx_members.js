@@ -663,7 +663,7 @@ function getModuleClass() {
             await admin.validateNewMember({ userName });
             const realName = await this._ask('Real name:', {
                 max: 32,
-                info: [`${userName}: LORD and other doors know players by this name.`],
+                info: ['Some games use the real name to identify returning players.'],
             });
             if (!realName) {
                 return;
@@ -690,14 +690,13 @@ function getModuleClass() {
 
         async _edit(f) {
             const m = this.member;
-            const name = m.userName;
             if (!f.field) {
                 return this._rename();
             }
             const info = {
                 realName: [
-                    'LORD and other doors know players by real name. With a new one,',
-                    `${name} starts over in those games. Their old character stays behind.`,
+                    'Changing the real name can start a new character in some games.',
+                    'LORD keeps the character when account links are enabled.',
                 ],
                 birthdate: ['YYYY/MM/DD'],
                 dailyTime: ['Minutes a day. 0 or empty is no limit.'],

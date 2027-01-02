@@ -151,6 +151,24 @@ test('a player already online at launch cannot be claimed by another session', t
     assert.equal(g.start(), undefined);
 });
 
+test('one unused extension slot from a cancelled signup is safe and is never edited', t => {
+    const g = game(t);
+    fs.appendFileSync(g.ext, Buffer.alloc(513));
+    const expected = fs.readFileSync(g.ext);
+    const session = g.start();
+    g.roster[236 + 170] = 1;
+    g.save();
+    session.capture(101);
+    session.recover(101);
+    assert.equal(fs.readFileSync(g.file)[236 + 170], 0);
+    assert.deepEqual(fs.readFileSync(g.ext), expected);
+    expected[expected.length - 1] = 1;
+    fs.writeFileSync(g.ext, expected);
+    assert.equal(g.start(), undefined);
+    fs.writeFileSync(g.ext, Buffer.alloc(4 * 513));
+    assert.equal(g.start(), undefined);
+});
+
 test('a competing login at hang-up disarms recovery even if it leaves first', t => {
     const g = game(t);
     const session = g.start();

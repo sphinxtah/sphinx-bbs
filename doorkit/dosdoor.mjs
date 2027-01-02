@@ -23,8 +23,10 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { connectLord, trackLord } from './lord-session.mjs';
+import { lordDrop } from './lord-accounts.mjs';
 
 import {
+    DOS_ROOT,
     DOORS_DIR,
     consoleWrapper,
     DOOR_DRIVE,
@@ -132,7 +134,10 @@ async function main() {
     };
 
     //  drop file -> G:\NODES\NODE<n>\DOOR.SYS (etc.)
-    const drop = door.dropName === 'alias' ? doorSysWithAlias(dropData) : dropData;
+    let drop = door.dropName === 'alias' ? doorSysWithAlias(dropData) : dropData;
+    if (door.id === 'lord' && door.dosDir === 'LORD' && vars.dropFile === 'DOOR.SYS') {
+        drop = lordDrop(drop, DOS_ROOT);
+    }
     fs.writeFileSync(path.join(nodeDir, vars.dropFile), drop);
 
     //  per-session files, paths relative to the door directory

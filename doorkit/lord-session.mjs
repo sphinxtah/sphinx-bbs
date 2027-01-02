@@ -52,6 +52,24 @@ function dropKey(drop) {
     return nameKey(drop.toString('latin1').split(/\r?\n/)[9] || '');
 }
 
+// Backing out at the new-character prompt can leave one empty extension
+// record past the roster. Accept only that specific case. Never truncate it.
+function validExtensions(file, count) {
+    const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
+    const fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    try {
+        const stat = fs.fstatSync(fd);
+        if (!stat.isFile()) return false;
+        const expected = count * 513;
+        if (stat.size === expected) return true;
+        if (stat.size !== expected + 513) return false;
+        const extra = Buffer.alloc(513);
+        return fs.readSync(fd, extra, 0, extra.length, expected) === extra.length && extra.every(b => b === 0);
+    } finally {
+        fs.closeSync(fd);
+    }
+}
+
 // The normal carrier-loss path never needs to write player data. A frozen
 // emulator can't save, though. Arm recovery only for a known offline player
 // who subsequently went online in this session and was on at disconnect.
@@ -66,10 +84,9 @@ export function trackLord({ programDir, homesDir, node, drop, uid, log }) {
         try {
             const stat = fs.fstatSync(fd);
             const { dev, ino, size } = stat;
-            const ext = fs.lstatSync(path.join(programDir, 'playext2.dat'));
             if (!stat.isFile() || stat.nlink !== 1 || stat.uid !== uid ||
                 !size || size % RECORD || size > RECORD * 10000 ||
-                !ext.isFile() || ext.size !== (size / RECORD) * 513) return;
+                !validExtensions(path.join(programDir, 'playext2.dat'), size / RECORD)) return;
             const data = Buffer.alloc(size);
             if (fs.readSync(fd, data, 0, size, 0) !== size) return;
             let match;
