@@ -40,8 +40,34 @@ and errors). ENiGMA½'s stock flow needs a login/apply matrix first; instead
 the `sphinxLogin` menu submits to `enigma/mods/sphinx/sphinx_login.js`, which
 sends `NEW`/`APPLY` to the new-user application, `OFF` to log off, a handle
 on to the password field, and a wrong password back to the start with a
-message. Every other login failure (too many tries, locked, already online)
-takes the stock route.
+message. Locked accounts and too many tries follow the stock login flow.
+
+## Resuming a session
+
+When the engine returns `AlreadyLoggedIn` after checking a password,
+`session_resume.js` separates the verified identity from the temporary
+login node. This keeps that node anonymous and prevents its departure from
+recording a second logoff. If the account uses two-factor authentication,
+ENiGMA verifies the code, including its usual account lock and backup code
+handling, before offering a move. Press **Y** within 30 seconds to accept.
+
+Both connections must be secure web sessions through the trusted proxy,
+with matching terminal dimensions and encoding. The local maintenance
+telnet connection is excluded. A move requires one authenticated target
+with the same account number and creation date. The login checks the
+account, privileges, session ID and both connections again before the move.
+A stale confirmation cannot claim a reused node or displace a newer login.
+
+`enigma/patch-session.cjs` installs the two hooks at image build time.
+`session_socket.js` switches the WebSocket under the original node, leaving
+the menu, door process and time budget in place. The old connection loses
+its input and close handlers before it closes. The caller sees a redraw
+from the current ANSI screen held in memory. A normal hangup still runs
+door cleanup. There is no saved session after a disconnect finishes.
+
+ENiGMA checks inactivity once a minute. The configured limits are 3,600
+seconds after login and 180 seconds before login. A successful move
+refreshes the original node's activity time. Game timers are independent.
 
 ## Member management
 

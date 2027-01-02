@@ -79,6 +79,11 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends tzdata \
     && rm -rf /var/lib/apt/lists/*
 
+#  Keep the WebSocket transport replaceable and share ENiGMA's OTP checks
+#  with reconnects. Fail the build if the pinned engine's hooks change.
+RUN --mount=type=bind,source=patch-session.cjs,target=/tmp/patch-session.cjs \
+    node /tmp/patch-session.cjs /enigma-bbs/core
+
 ENV ENIGMA_VERSION_STRING=${ENIGMA_REF}
 
 VOLUME /enigma-bbs/art

@@ -4,6 +4,20 @@ All notable changes to The Sphinx BBS. Versions follow [Semantic Versioning](htt
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-02
+
+### Added
+- Web callers who are already online can [resume their session](docs/ARCHITECTURE.md#resuming-a-session)
+  after signing in again, including two-factor authentication when enabled.
+  Press **Y** to move the current screen, keyboard and game to the new
+  connection. The original node stays online. **Enter** declines.
+
+### Changed
+- The signed-in BBS idle timeout increases from 15 minutes to one hour.
+  The login screen still times out after three minutes.
+- [Rebuild both images](docs/DEPLOY.md#updating) for this release. The ENiGMA
+  image includes the new connection and authentication hooks.
+
 ## [0.3.1] - 2027-01-01
 
 ### Added

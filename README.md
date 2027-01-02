@@ -7,7 +7,16 @@ Fight!, BarneySplat!, Dope Wars), **Private Mail** and **Message Areas**, and
 nothing else to wade through. It looks and feels like a 1990s
 Wildcat!-era board, but runs on modern, self-hosted software in Docker.
 
-**Version:** 0.3.1 (see [CHANGELOG.md](CHANGELOG.md))
+**Version:** 0.4.0 (see [CHANGELOG.md](CHANGELOG.md))
+
+**Already online?** Sign in again in the web terminal. Complete two-factor
+authentication if enabled, then press **Y** at the resume prompt to pick up
+your existing menu or game in this window. The old connection closes.
+**N**, **Enter** or 30 seconds without a reply leaves the old session alone.
+Only a session still running on the board can be resumed.
+
+The BBS idle timeout is **one hour** after sign-in and three minutes at
+the login screen. Individual games can have their own time limits.
 
 ```
  Browser ──HTTPS/WSS──▶ nginx (TLS, 10.10.50.2) ──▶ portal :8080 ──ws──▶ ENiGMA½ ──▶ dosemu2 (LORD, …)

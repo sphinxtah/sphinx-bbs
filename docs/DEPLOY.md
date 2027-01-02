@@ -89,14 +89,22 @@ docker compose up -d portal
 
 ## Updating
 
+Wait for callers to log off and back up with `./scripts/backup.sh`.
+For v0.4.0 rebuild both images to install the ENiGMA session hooks and
+update the web portal. This update requires no door installation.
+
 ```bash
-git pull
-docker compose build --pull
-docker compose up -d
+git pull --ff-only
+docker compose build --pull enigma portal
+docker compose up -d --wait enigma portal
+docker compose exec -T enigma node - < enigma/test/session-engine.cjs
 ```
 
-ENiGMA½ version: `ENIGMA_REF` in `.env` (a git tag of NuSkooler/enigma-bbs).
-Back up first (`./scripts/backup.sh`).
+The last command checks idle timing and reconnects with temporary loopback
+connections and an in-memory user database. It leaves live callers alone.
+The build checks that the selected ENiGMA½ version (`ENIGMA_REF` in `.env`)
+still has the expected WebSocket and two-factor login code. Review
+`enigma/patch-session.cjs` when upgrading the engine.
 
 ## Troubleshooting
 

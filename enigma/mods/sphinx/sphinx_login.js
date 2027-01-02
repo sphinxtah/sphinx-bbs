@@ -15,8 +15,8 @@
 //    wrong handle or password           -> say so on %TL3, clear, try again
 //
 //  Failures other than a wrong password (too many tries, locked, disabled,
-//  inactive, already online, banned name) go where the stock login sends
-//  them: the menus named in the menu's config, or a hang up.
+//  inactive, banned name) follow the stock login. A duplicate web login
+//  can offer to resume that caller's existing node after authentication.
 //
 //  A member the SysOp has suspended is told until when (member_admin.js); a
 //  suspension that has run out is lifted here, before the login.
@@ -27,6 +27,7 @@
 
 const _ = require('lodash');
 const memberAdmin = require('./member_admin.js');
+const { offerResume } = require('./session_resume.js');
 
 //  core modules are required on use: ENiGMA requires every mod at startup,
 //  before its configuration is loaded
@@ -119,6 +120,12 @@ exports.submit = function submit(callingMenu, formData, extraArgs, cb) {
                 return cb(null); //  the caller is gone
 
             case ErrorReasons.AlreadyLoggedIn:
+                if (offerResume(callingMenu.client, {
+                    User: core('user.js'),
+                    P: core('user_property.js'),
+                    clients: core('client_connections.js').clientConnections,
+                    verifyOTP: core('user_2fa_otp.js').verifyFactor2_OTP,
+                }, cb)) return;
                 return gotoOrLogoff(conf.tooNodeMenu);
 
             case ErrorReasons.NotAllowed:

@@ -116,7 +116,7 @@
         ]
 
         preAuthIdleLogoutSeconds: 180
-        idleLogoutSeconds: 900
+        idleLogoutSeconds: 3600
 
         failedLogin: {
             disconnect: 3
